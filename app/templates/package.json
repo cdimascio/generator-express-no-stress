@@ -1,51 +1,43 @@
 {
-  "name": <%- JSON.stringify(name) %>,
+  "name": "<%= name %>",
   "version": "<%= version %>",
   "description": <%- JSON.stringify(description) %>,
-  "main": "index.js",
+  "private": true,
   "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
   "scripts": {
     "start": "node server/index.js",
-    "dev": "nodemon server/index.js --config .nodemonrc.json | pino-pretty",
+    "dev": "nodemon --config .nodemonrc.json server/index.js | pino-pretty",
     "dev:debug": "nodemon --config .nodemonrc.json --inspect server/index.js | pino-pretty",
-    "test": "mocha --exit",
-    "test:debug": "mocha --inspect-brk --exit",
+    "test": "mocha",
+    "test:debug": "mocha --inspect-brk",
     "lint": "eslint .",
     "lint:fix": "eslint --fix ."
   },
   "dependencies": {
-    "body-parser": "^1.20.3",
     "cookie-parser": "^1.4.7",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "pino": "^9.6.0",
-    <% if (specification === 'openapi_3') { %>
-    "express-openapi-validator": "^5.4.6"
-    <% } else { %>
-    "swagger-express-middleware": "^4.0.2"
-    <% } %>
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-openapi-validator": "^5.7.1",
+    "helmet": "^9.0.0",
+    "pino": "^10.4.0",
+    "swagger-ui-dist": "^5.36.0"
   },
-  "overrides": {
-    "mocha": { "serialize-javascript": "^7.1.5" }
-  },
-  "resolutions": {
-    "mocha/serialize-javascript": "^7.1.5"
-  },
-  "devDependencies": {
-    "@eslint/eslintrc": "^3.3.0",
-    "@eslint/js": "^9.22.0",
-    "chai": "^5.2.0",
-    "eslint": "^9.22.0",
-    <% if (linter === 'airbnb') { %>
-    "eslint-plugin-import": "^2.31.0",
-    <% } %>
-    "eslint-plugin-prettier": "^5.5.7",
+<% if (yarn) { %>  "resolutions": { "**/minimatch": "^11.0.13", "mocha/glob": "^14.0.9" },
+<% } else { %>  "overrides": { "minimatch": "^11.0.13", "mocha": { "glob": "^14.0.9" } },
+<% } %>  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "chai": "^6.3.0",
+    "mocha": "^12.0.3",
+    "eslint": "^10.17.0",
+<% if (linter === "airbnb") { %>    "eslint-plugin-import-x": "^4.20.3",
+<% } %>    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.0",
+    "nodemon": "^3.1.14",
+    "pino-pretty": "^13.2.0",
     "prettier": "^3.10.3",
-    "globals": "^16.0.0",
-    "mocha": "^11.1.0",
-    "nodemon": "^3.1.9",
-    "pino-pretty": "^13.0.0",
-    "supertest": "^7.0.0"
-  },
-  "author": "Carmine DiMascio <cdimascio@gmail.com> (https://github.com/cdimascio)"
+    "supertest": "^7.3.2"
+  }
 }

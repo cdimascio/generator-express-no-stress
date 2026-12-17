@@ -1,4 +1,4 @@
-name: Yeoman compatibility
+name: Test create-express-no-stress
 on:
   pull_request:
   push:
@@ -10,24 +10,26 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        yo: ['4.3.0', '8']
+        node: [22, 24, 26]
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
+          cache: npm
       - run: npm ci
-      - run: npm install --global yo@${{ matrix.yo }}
       - run: npm test
-      - name: Test the packed generator
+      - name: Verify the npm package and generated app
         run: |
           package=$(npm pack --silent)
-          mkdir -p "$RUNNER_TEMP/scaffold/node_modules"
+          mkdir -p "$RUNNER_TEMP/scaffold"
           cd "$RUNNER_TEMP/scaffold"
+          npm init -y
           npm install --no-save "$GITHUB_WORKSPACE/$package"
-          yo express-no-stress demo --defaults --no-insight
+          npm create express-no-stress demo -- --defaults --docker
           cd demo
           npm run lint
-          PORT=0 npm test
+          OPENAPI_ENABLE_RESPONSE_VALIDATION=true npm test
+          if [ "${{ matrix.node }}" = "24" ]; then docker build -t demo .; fi

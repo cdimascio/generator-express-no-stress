@@ -1,3 +1,9 @@
+## 12.0.0 (unreleased)
+
+* Introduce create-express-no-stress for npm create. Keep the existing prompts, add package manager and Docker choices, and refuse to overwrite existing projects.
+* Upgrade to Express 5, body-parser 2, dotenv 18, Pino 10, ESLint 10, Mocha 12 and Chai 6. Use current Swagger UI assets from npm.
+* Test generated routes, validation, documentation and static assets without binding the development port.
+
 ## 11.1.0
 
 * Support yo 8 while retaining yo 4.3.0, Express 4 and the existing interactive workflow.

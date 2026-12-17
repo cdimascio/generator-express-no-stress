@@ -1,119 +1,48 @@
+<% const manager = yarn ? "yarn" : "npm"; -%>
 # <%= name %>
 
 <%= description %>
 
-## Get Started
+## Start the service
 
-Get started developing...
+Use Node 24.15+ on 24.x, 22.22.2+ on 22.x or 26+. If you skipped installation
+or just cloned this project, first run `<%= manager %> install`.
 
-```shell
-# install deps
-npm install
-
-# run in development mode
-npm run dev
-
-# run tests
-npm run test
+```sh
+<%= manager %> test
+<%= manager %> run dev
 ```
 
-## How do I modify the example API and make it my own?
+Open [Swagger UI](http://localhost:3000/api-explorer/) or try the example
+routes from a second terminal.
 
-There are two key files that enable you to customize and describe your API:
-1. `server/routes.js` - This references the implementation of all of your routes. Add as many routes as you like and point each route your express handler functions.
-2. `server/common/api.yaml` - This file contains your [OpenAPI spec](https://swagger.io/specification/). Describe your API here. It's recommended that you to declare any and all validation logic in this YAML. `express-no-stress-typescript`  uses [express-openapi-validator](https://github.com/cdimascio/express-openapi-validator) to automatically handle all API validation based on what you've defined in the spec.
-
-## Install Dependencies
-
-Install all package dependencies (one time operation)
-
-```shell
-npm install
+```sh
+curl -i http://localhost:3000<%= apiRoot %>/examples
+curl -i -H 'Content-Type: application/json' -d '{"name":"demo"}' http://localhost:3000<%= apiRoot %>/examples
 ```
 
-## Run It
-#### Run in *development* mode:
-Runs the application is development mode. Should not be used in production
+## Change the API
 
-```shell
-npm run dev
-```
+Register routes in `server/routes.js` and describe them in
+`server/common/api.yml`. The default spec URL is
+[<%= apiRoot %>/spec](http://localhost:3000<%= apiRoot %>/spec).
+Request validation is enabled. To validate responses, set
+`OPENAPI_ENABLE_RESPONSE_VALIDATION=true` in `.env` and restart the server.
 
-or debug it
+## Scripts
 
-```shell
-npm run dev:debug
-```
+| Command | Purpose |
+| --- | --- |
+| `<%= manager %> start` | Run the server with Node.js |
+| `<%= manager %> test` | Run the Mocha integration tests |
+| `<%= manager %> run dev:debug` | Start development mode with the Node inspector |
+| `<%= manager %> run test:debug` | Pause tests until a debugger attaches |
+| `<%= manager %> run lint` | Check code with ESLint and the <%= linter %> preset |
+| `<%= manager %> run lint:fix` | Apply automatic lint fixes |
 
-#### Run in *production* mode:
+## Operate the service
 
-Compiles the application and starts it in production production mode.
-
-```shell
-npm run compile
-npm start
-```
-
-## Test It
-
-Run the Mocha unit tests
-
-```shell
-npm test
-```
-
-or debug them
-
-```shell
-npm run test:debug
-```
-
-## Try It
-* Open your browser to [http://localhost:3000](http://localhost:3000)
-* Invoke the `/examples` endpoint 
-  ```shell
-  curl http://localhost:3000<%= apiRoot %>/examples
-  ```
-
-
-## Debug It
-
-#### Debug the server:
-
-```
-npm run dev:debug
-```
-
-#### Debug Tests
-
-```
-npm run test:debug
-```
-
-#### Debug with VSCode
-
-Add these [contents](https://github.com/cdimascio/generator-express-no-stress/blob/next/assets/.vscode/launch.json) to your `.vscode/launch.json` file
-## Lint It
-
-View <%= linter %> linter output
-
-```
-npm run lint
-```
-
-Fix all <%= linter %> linter errors
-
-```
-npm run lint
-```
-
-## Deploy It
-
-Deploy to CloudFoundry
-
-```shell
-cf push <%= name %>
-```
-
-
-   
+- Check `/health` for liveness and `/ready` for readiness. During shutdown the service stops accepting connections and gives active HTTP requests up to ten seconds to finish.
+- Match the response's `X-Request-ID` to the `requestId` in the JSON completion log. Logs include method, status and duration in milliseconds.
+- Configure `PORT` (1–65535), `LOG_LEVEL`, `REQUEST_LIMIT` (for example `100kb`) and `OPENAPI_SPEC` before starting. Invalid values stop startup.
+- Keep secrets outside source control. Configure `SESSION_SECRET` if you use signed cookies.

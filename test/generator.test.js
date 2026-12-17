@@ -1,84 +1,103 @@
-"use strict";
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { execFileSync } = require("node:child_process");
-const fs = require("node:fs");
-const path = require("node:path");
-const os = require("node:os");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import {
+  mkdtempSync,
+  readFileSync,
+  existsSync,
+  rmSync,
+  symlinkSync,
+  mkdirSync,
+} from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { childPath, normalize } from "../app/scaffold.js";
 
-function generate(t, name, ...options) {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "no-stress-"));
+function fixture(t) {
   const previous = process.cwd();
+  const cwd = mkdtempSync(join(tmpdir(), "express-no-stress-"));
   t.after(() => {
     process.chdir(previous);
-    fs.rmSync(cwd, { recursive: true, force: true });
+    rmSync(cwd, { recursive: true, force: true });
   });
   process.chdir(cwd);
-  fs.mkdirSync("node_modules");
-  fs.symlinkSync(
-    path.resolve(__dirname, ".."),
-    "node_modules/generator-express-no-stress",
-    "junction"
-  );
-  execFileSync(
-    "yo",
-    [
-      "express-no-stress",
-      name,
-      "--defaults",
-      "--skip-install",
-      "--no-insight",
-      ...options,
-    ],
-    {
-      cwd,
-      timeout: 30000,
-      env: { ...process.env, CI: "true" },
-      stdio: "pipe",
-    }
-  );
-  process.chdir(name);
+  return (...args) =>
+    execFileSync(
+      process.execPath,
+      [
+        join(import.meta.dirname, "../app/index.js"),
+        ...args,
+        "--defaults",
+        "--skip-install",
+      ],
+      { stdio: "pipe", timeout: 15000 }
+    );
 }
 
-test("default app keeps Express 4 and skips install and Docker files", (t) => {
-  generate(t, "demo");
-  const pkg = JSON.parse(fs.readFileSync("package.json"));
-  assert.match(pkg.dependencies.express, /^\^4\./);
+test("defaults use Express 5 and exclude Docker files", (t) => {
+  const run = fixture(t);
+  run();
+  const pkg = JSON.parse(readFileSync("myapp/package.json"));
+  assert.match(pkg.dependencies.express, /^\^5\./);
   assert.equal(pkg.version, "1.0.0");
-  assert.ok(fs.existsSync(".gitignore"));
-  assert.ok(fs.existsSync(".env"));
-  assert.ok(fs.existsSync("server/common/api.yml"));
-  assert.ok(!fs.existsSync("Dockerfile"));
-  assert.ok(!fs.existsSync(".dockerignore"));
-  assert.ok(!fs.existsSync("node_modules"));
-  assert.ok(!fs.existsSync("server/common/api.v2.yml"));
+  assert.ok(existsSync("myapp/.env"));
+  assert.ok(existsSync("myapp/.gitignore"));
+  assert.ok(!existsSync("myapp/Dockerfile"));
+  assert.ok(!existsSync("myapp/.dockerignore"));
+  assert.ok(!existsSync("myapp/node_modules"));
+  assert.ok(!pkg.devDependencies["eslint-plugin-import-x"]);
+  assert.throws(() => run(), /EEXIST/);
 });
 
-test("custom settings reach package, spec, routes and lint configuration", (t) => {
-  generate(
-    t,
+test("custom values survive JSON and YAML rendering", (t) => {
+  const run = fixture(t);
+  const description = "O'Reilly: \"hello\" #1";
+  run(
     "shop",
-    "--docker",
     "--api-root",
-    "shop/v2/",
+    "store/v2/",
     "--api-version",
     "2.1.0",
     "--linter",
-    "airbnb"
+    "airbnb",
+    "--docker",
+    "--yarn",
+    "--description",
+    description
   );
-  const pkg = JSON.parse(fs.readFileSync("package.json"));
+  const pkg = JSON.parse(readFileSync("shop/package.json"));
+  assert.equal(pkg.description, description);
   assert.equal(pkg.version, "2.1.0");
-  assert.ok(pkg.devDependencies["eslint-plugin-import"]);
-  assert.ok(pkg.devDependencies["eslint-plugin-prettier"]);
-  assert.ok(fs.existsSync("Dockerfile"));
-  const spec = fs.readFileSync("server/common/api.yml", "utf8");
-  assert.match(spec, /version: 2.1.0/);
-  assert.ok(spec.includes("/shop/v2"));
-  assert.ok(fs.readFileSync(".env", "utf8").includes("/shop/v2"));
-  assert.ok(fs.readFileSync("server/routes.js", "utf8").includes("/shop/v2"));
+  assert.ok(pkg.devDependencies["eslint-plugin-import-x"]);
+  assert.ok(readFileSync("shop/Dockerfile", "utf8").includes("yarn.lock"));
+  const spec = readFileSync("shop/server/common/api.yml", "utf8");
+  assert.ok(spec.includes(JSON.stringify(description)));
+  assert.ok(spec.includes("/store/v2"));
   assert.ok(
-    fs
-      .readFileSync("public/api-explorer/index.html", "utf8")
-      .includes("/shop/v2")
+    readFileSync("shop/server/routes.js", "utf8").includes("/store/v2")
   );
+  assert.ok(
+    readFileSync("shop/server/common/env.js", "utf8").includes(
+      "/store/v2/spec"
+    )
+  );
+});
+
+test("rejects invalid paths and options before writing", () => {
+  assert.throws(() => normalize({ name: "../escape" }), /package name/);
+  assert.throws(() => normalize({ name: "." }), /package name/);
+  assert.throws(() => normalize({ apiRoot: "a//b" }), /API path/);
+  assert.throws(() => normalize({ version: "oops" }), /semantic version/);
+  assert.throws(() => normalize({ linter: "other" }), /prettier or airbnb/);
+});
+
+test("rejects traversal and existing symlink destinations without writing through them", (t) => {
+  const run = fixture(t);
+  mkdirSync("original");
+  symlinkSync("original", "alias", "dir");
+  assert.throws(() => run("alias"), /EEXIST/);
+  assert.equal(existsSync("original/package.json"), false);
+  assert.throws(() => run("..\\escape"), /package name/);
+  assert.throws(() => childPath("app", "../application/file"), /outside/);
+  assert.throws(() => childPath("app", "."), /outside/);
 });

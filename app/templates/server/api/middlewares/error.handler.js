@@ -1,16 +1,16 @@
-<% if (specification === 'openapi_3') { %>
-// eslint-disable-next-line no-unused-vars, no-shadow
+import { STATUS_CODES } from 'node:http';
+import logger from '../../common/logger.js';
+
 export default function errorHandler(err, req, res, next) {
-  const errors = err.errors || [{ message: err.message }];
-  res.status(err.status || 500).json({ errors })
+  if (res.headersSent) {
+    return next(err);
+  }
+  const status = Number.isInteger(err?.status) ? err.status : 500;
+  if (status < 400 || status >= 500) {
+    logger.error({requestId:res.get('X-Request-ID')}, 'Internal server error');
+    res.status(500).json({errors:[{message:'Internal server error'}]});
+    return;
+  }
+  const errors = Array.isArray(err.errors) ? err.errors : [{message:STATUS_CODES[status] ?? 'Invalid request'}];
+  res.status(status).json({errors});
 }
-<% } else { %>
-// Error handler to display the error as HTML
-// eslint-disable-next-line no-unused-vars, no-shadow
-export default function errorHandler(err, req, res, next) {
-  res.status(err.status || 500);
-  res.send(
-    `<h1>${err.status || 500} Error</h1>` +
-    `<pre>${err.message}</pre>`);
-}
-<% } %>

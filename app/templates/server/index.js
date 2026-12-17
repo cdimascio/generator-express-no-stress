@@ -1,7 +1,18 @@
-import './common/env.js';
 import Server from './common/server.js';
 import routes from './routes.js';
 
-export default new Server()
-  .router(routes)
-  .listen(process.env.PORT);
+const service = new Server().router(routes);
+const server = service.listen();
+
+function shutdown() {
+  if (!service.ready) {
+    return;
+  }
+  service.ready = false;
+  const deadline = setTimeout(() => server.closeAllConnections(), 10000);
+  deadline.unref();
+  server.close(() => clearTimeout(deadline));
+}
+
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);
