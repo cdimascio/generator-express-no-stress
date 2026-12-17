@@ -1,7 +1,20 @@
-# Express No Stress
+# 🚂 Express No Stress
+
+[![v12 preview](https://img.shields.io/badge/v12-preview-8250df.svg)](#try-v12-locally)
+[![Stable npm release](https://img.shields.io/npm/v/generator-express-no-stress.svg?label=npm%20%7C%20Yeoman)](https://www.npmjs.com/package/generator-express-no-stress)
+[![Codacy Grade](https://api.codacy.com/project/badge/Grade/56c006ccc44c47f49d12b6b35fcf35da)](https://app.codacy.com/gh/cdimascio/generator-express-no-stress/dashboard)
+[![Gitter community](https://img.shields.io/badge/chat-Gitter-eb205a.svg?logo=gitter)](https://gitter.im/cdimascio-oss/community)
+[![All Contributors](https://img.shields.io/badge/all_contributors-8-orange.svg?style=flat-square)](#contributors-)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Generate a REST API with OpenAPI 3 validation, Swagger UI, structured logging,
 example routes and integration tests.
+
+[![GitHub stars](https://img.shields.io/github/stars/cdimascio/generator-express-no-stress.svg?style=social&label=Star&maxAge=2592000)](https://GitHub.com/cdimascio/generator-express-no-stress/stargazers/) [![Twitter URL](https://img.shields.io/twitter/url/https/github.com/cdimascio/generator-express-no-stress.svg?style=social)](https://twitter.com/intent/tweet?text=Check%20out%20express-no-stress%20by%20%40CarmineDiMascio%20https%3A%2F%2Fgithub.com%2Fcdimascio%2Fgenerator-express-no-stress%20%F0%9F%91%8D)
+
+<p align="center">
+<img alt="Express No Stress" src="https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/express-no-stress-logo-v.png">
+</p>
 
 | Version | HTTP framework | How to start |
 | --- | --- | --- |
