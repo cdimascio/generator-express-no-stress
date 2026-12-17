@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 
 dotenv.config({ quiet: true });
 
-export function configuration(env) {
+export function configuration(env<%- type('NodeJS.ProcessEnv') %>) {
   const port = Number(env.PORT ?? 3000);
   const level = env.LOG_LEVEL ?? 'info';
   const limit = env.REQUEST_LIMIT ?? '100kb';

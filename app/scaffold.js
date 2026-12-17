@@ -34,6 +34,7 @@ function packageName(name) {
 
 export function normalize({
   name = "myapp",
+  template = "typescript",
   description = "My cool app",
   apiRoot = "/api/v1",
   version = "1.0.0",
@@ -41,6 +42,9 @@ export function normalize({
   yarn = false,
   docker = false,
 }) {
+  if (!["typescript", "javascript"].includes(template)) {
+    throw new Error("Choose typescript or javascript.");
+  }
   if (!semver.valid(version)) {
     throw new Error("Use a semantic version like 1.0.0.");
   }
@@ -49,6 +53,7 @@ export function normalize({
   }
   return {
     name: packageName(name),
+    ts: template === "typescript",
     description,
     apiRoot: apiPath(apiRoot),
     version: semver.valid(version),
@@ -67,21 +72,40 @@ export function childPath(root, name) {
   return target;
 }
 
+function enabled(name, project) {
+  if (name.startsWith("tsconfig.")) {
+    return project.ts;
+  }
+  return project.docker || !dockerFiles.has(name);
+}
+
 function include(file, project) {
   if (file.isSymbolicLink()) {
     throw new Error("Template symlinks are not supported.");
   }
-  return file.isFile() && (project.docker || !dockerFiles.has(file.name));
+  return file.isFile() && enabled(file.name, project);
+}
+
+function outputName(dir, name, ts) {
+  if (name === "gitignore") {
+    return ".gitignore";
+  }
+  const tree = dir.split(sep)[0];
+  if (ts && ["test", "server"].includes(tree)) {
+    return name.replace(/\.js$/, ".ts");
+  }
+  return name;
 }
 
 async function render(file, project) {
   const dir = relative(templates, file.parentPath);
   const source = childPath(templates, resolve(file.parentPath, file.name));
-  const name = file.name === "gitignore" ? ".gitignore" : file.name;
+  const name = outputName(dir, file.name, project.ts);
   // Only regular files in the packaged template tree may be rendered.
   // eslint-disable-next-line security/detect-non-literal-fs-filename
   const template = await readFile(source, "utf8");
-  return { dir, name, contents: ejs.render(template, project) };
+  const type = (value) => project.ts ? ": " + value : "";
+  return { dir, name, contents: ejs.render(template, {...project, type}) };
 }
 
 async function writeOutput(root, { dir, name, contents }) {

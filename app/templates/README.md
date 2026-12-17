@@ -3,6 +3,8 @@
 
 <%= description %>
 
+This is an Express 5 project using <%= ts ? "TypeScript" : "JavaScript" %>.
+
 ## Start the service
 
 Use Node 24.15+ on 24.x, 22.22.2+ on 22.x or 26+. If you skipped installation
@@ -23,13 +25,25 @@ curl -i -H 'Content-Type: application/json' -d '{"name":"demo"}' http://localhos
 
 ## Change the API
 
-Register routes in `server/routes.js` and describe them in
+Register routes in `server/routes.<%= ts ? "ts" : "js" %>` and describe them in
 `server/common/api.yml`. The default spec URL is
 [<%= apiRoot %>/spec](http://localhost:3000<%= apiRoot %>/spec).
 Request validation is enabled. To validate responses, set
 `OPENAPI_ENABLE_RESPONSE_VALIDATION=true` in `.env` and restart the server.
 
-## Scripts
+<% if (ts) { %>## Build for production
+
+Development uses `tsx`. Build the server with the TypeScript compiler before starting it with Node.
+
+```sh
+<%= manager %> run typecheck
+<%= manager %> run build
+<%= manager %> start
+```
+
+The build copies the OpenAPI document to `dist/common/api.yml`. Deploy `dist/` and `public/` together.
+
+<% } %>## Scripts
 
 | Command | Purpose |
 | --- | --- |

@@ -24,9 +24,11 @@ const options = {
   "api-root": string,
   "api-version": string,
   description: string,
+  template: string,
   linter: string,
 };
 const usage = `npm create express-no-stress@latest [appname] -- [options]
+  --template LANGUAGE    typescript (default) or javascript
   --defaults             Use defaults without asking questions
   --description TEXT     App description
   --api-root PATH        Base path (default /api/v1)
@@ -81,6 +83,14 @@ async function tooling(app) {
 
 async function prompts(app) {
   intro("Express No Stress · OpenAPI 3");
+  app.template ??= await ask(select({
+    message: "Language",
+    initialValue: "typescript",
+    options: [
+      { value: "typescript", label: "TypeScript" },
+      { value: "javascript", label: "JavaScript" },
+    ],
+  }));
   app.name ??= await input("App name", "myapp");
   app.description ??= await input("App description", "My cool app");
   await apiSettings(app);
@@ -117,6 +127,7 @@ async function main() {
   }
   const app = {
     name: positionals[0],
+    template: values.template,
     description: values.description,
     apiRoot: values["api-root"],
     version: values["api-version"],
