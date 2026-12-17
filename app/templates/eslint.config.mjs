@@ -7,6 +7,7 @@ import importPlugin from 'eslint-plugin-import-x';
 
 export default [
   js.configs.recommended,
+  { files: ["public/**/*.js"], languageOptions: { globals: globals.browser } },
   {
     languageOptions: { globals: globals.node },
     plugins: {

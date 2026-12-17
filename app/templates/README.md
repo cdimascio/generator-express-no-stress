@@ -39,3 +39,10 @@ Request validation is enabled. To validate responses, set
 | `<%= manager %> run test:debug` | Pause tests until a debugger attaches |
 | `<%= manager %> run lint` | Check code with ESLint and the <%= linter %> preset |
 | `<%= manager %> run lint:fix` | Apply automatic lint fixes |
+
+## Operate the service
+
+- Check `/health` for liveness and `/ready` for readiness. During shutdown the service stops accepting connections and gives active HTTP requests up to ten seconds to finish.
+- Match the response's `X-Request-ID` to the `requestId` in the JSON completion log. Logs include method, status and duration in milliseconds.
+- Configure `PORT` (1–65535), `LOG_LEVEL`, `REQUEST_LIMIT` (for example `100kb`) and `OPENAPI_SPEC` before starting. Invalid values stop startup.
+- Keep secrets outside source control. Configure `SESSION_SECRET` if you use signed cookies.

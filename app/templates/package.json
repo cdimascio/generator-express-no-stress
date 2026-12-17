@@ -17,11 +17,11 @@
     "lint:fix": "eslint --fix ."
   },
   "dependencies": {
-    "body-parser": "^2.4.0",
     "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-openapi-validator": "^5.7.1",
+    "helmet": "^9.0.0",
     "pino": "^10.4.0",
     "swagger-ui-dist": "^5.36.0"
   },

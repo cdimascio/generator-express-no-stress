@@ -1,8 +1,4 @@
 import pino from 'pino';
+import config from './env.js';
 
-const l = pino({
-  name: process.env.APP_ID,
-  level: process.env.LOG_LEVEL,
-});
-
-export default l;
+export default pino({name:process.env.APP_ID, level:config.level});

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
-import { resolve } from "node:path";
+import { stdout, stderr } from "node:process";
 import {
   cancel,
   confirm,
@@ -39,7 +39,9 @@ const usage = `npm create express-no-stress@latest [appname] -- [options]
 const cancelled = new Error("Cancelled");
 async function ask(prompt) {
   const answer = await prompt;
-  if (isCancel(answer)) throw cancelled;
+  if (isCancel(answer)) {
+    throw cancelled;
+  }
   return answer;
 }
 
@@ -51,8 +53,17 @@ async function prompts(app) {
   intro("Express No Stress · OpenAPI 3");
   app.name ??= await input("App name", "myapp");
   app.description ??= await input("App description", "My cool app");
+  await apiSettings(app);
+  await tooling(app);
+  outro("Creating your application");
+}
+
+async function apiSettings(app) {
   app.apiRoot ??= await input("API root", "/api/v1");
   app.version ??= await input("Version", "1.0.0");
+}
+
+async function tooling(app) {
   app.linter ??= await ask(
     select({
       message: "Lint rules",
@@ -75,7 +86,6 @@ async function prompts(app) {
         ],
       })
     )) === "yarn";
-  outro("Creating your application");
 }
 
 async function main() {
@@ -83,8 +93,13 @@ async function main() {
     options,
     allowPositionals: true,
   });
-  if (values.help) return console.log(usage);
-  if (positionals.length > 1) throw new Error(usage);
+  if (values.help) {
+    stdout.write(usage + "\n");
+    return;
+  }
+  if (positionals.length > 1) {
+    throw new Error(usage);
+  }
   const app = {
     name: positionals[0],
     description: values.description,
@@ -94,24 +109,31 @@ async function main() {
     docker: values.docker,
     yarn: values.yarn,
   };
-  if (!values.defaults) await prompts(app);
-  const project = normalize(app);
-  const cwd = resolve(project.name);
-  await generate(project, cwd);
+  if (!values.defaults) {
+    await prompts(app);
+  }
+  await create(normalize(app), values["skip-install"]);
+}
+
+async function create(project, skipInstall) {
+  const cwd = await generate(project);
   const manager = project.yarn ? "yarn" : "npm";
-  const run = (args) => execa(manager, args, { cwd, stdio: "inherit" });
-  if (!values["skip-install"]) {
+  const steps = ["cd ./" + project.name];
+  if (skipInstall) {
+    steps.push(manager + " install", manager + " run lint:fix");
+  } else {
+    const run = (args) => execa(manager, args, { cwd, stdio: "inherit" });
     await run(["install"]);
     await run(["run", "lint:fix"]);
   }
-  console.log("cd " + project.name);
-  if (values["skip-install"])
-    console.log(manager + " install && " + manager + " run lint:fix");
-  console.log(manager + " run dev");
+  steps.push(manager + " run dev");
+  stdout.write(steps.join("\n") + "\n");
 }
 
 main().catch((error) => {
-  if (error === cancelled) return cancel("No files created.");
-  console.error(error.message);
+  if (error === cancelled) {
+    return cancel("No files created.");
+  }
+  stderr.write(error.message + "\n");
   process.exitCode = 1;
 });

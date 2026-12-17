@@ -33,6 +33,8 @@ it('returns 404 for an unknown example', async () => {
 it('serves the spec and interactive documentation', async () => {
   await api.get('<%= apiRoot %>/spec').expect(200);
   const page = await api.get('/api-explorer/').expect(200);
-  assert.ok(page.text.includes('<%= apiRoot %>/spec'));
+  assert.ok(page.text.includes('./start.js'));
+  assert.ok(page.headers['content-security-policy'].includes("script-src 'self'"));
+  await api.get('/api-explorer/config.json').expect(200, {url:'<%= apiRoot %>/spec'});
   await api.get('/api-explorer/swagger-ui-bundle.js').expect(200);
 });
