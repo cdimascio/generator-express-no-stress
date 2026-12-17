@@ -1,34 +1,56 @@
-# create-express-no-stress
+# Express No Stress
 
-Create an Express 5 service with OpenAPI 3 validation, Swagger UI, structured
-logging, sample routes and integration tests. This repository also hosts the
-[11.x Yeoman generator](https://github.com/cdimascio/generator-express-no-stress/tree/v11.1.0).
+Generate a REST API with OpenAPI 3 validation, Swagger UI, structured logging,
+example routes and integration tests.
 
-## Try the version 12 preview
+| Version | HTTP framework | How to start |
+| --- | --- | --- |
+| [v12 preview](#try-v12-locally) | Express 5 | Run the new CLI locally with `npm create` |
+| [v11.1.0 stable](#use-v1110-with-yeoman) | Express 4 | Install the published Yeoman generator |
 
-Use Node 22.22.2+ on 22.x, 24.15+ on 24.x, or 26+. Run these commands in
-the checkout to try the CLI without publishing or installing a global tool.
+For either example, use Node 24.15 or newer on the 24.x line. The v12 CLI
+also supports Node 22.22.2+ on 22.x and Node 26+.
+
+## Try v12 locally
+
+**Version 12 is unpublished.** The following commands install the preview
+in a new directory. They leave your global npm packages unchanged.
 
 ```sh
-npm ci
-npm test
-node app/index.js myapp
+mkdir express-no-stress-preview
+cd express-no-stress-preview
+git clone --depth 1 --branch codex/create-express-no-stress https://github.com/cdimascio/generator-express-no-stress.git source
+npm init -y
+npm install --no-save "./$(npm pack ./source --silent)"
+npm create express-no-stress myapp
 cd myapp
+npm test
 npm run dev
 ```
 
-After publication, start a new project with `npm create express-no-stress@latest myapp`.
-The CLI asks for the project name if omitted, description, API path, API version,
-lint preset, Docker support and package manager. Use a new directory named
-after an unscoped npm package. The CLI refuses to overwrite an existing directory.
+Run the create command from the preview directory. Adding `@latest` asks
+the public registry for the package and returns a 404 until v12 is published.
+If you already have the v12 source checked out, you can also run `npm ci`
+and `node app/index.js myapp` from the repository root.
 
-### Automation
+The CLI asks for the app name if omitted, description, API root, version,
+lint preset, Docker support and package manager. Choose a new directory with
+an unscoped npm package name. The CLI refuses to overwrite existing directories.
+
+### After v12 is published
 
 ```sh
-node app/index.js shop --defaults --api-root /shop/v2 --api-version 2.0.0 --docker
+npm create express-no-stress@latest myapp
 ```
 
-With npm create, put `--` before the generator flags.
+### Automate v12 generation
+
+Pass generator options after `--`. This example runs from the preview directory
+and creates a service with Docker support without asking questions.
+
+```sh
+npm create express-no-stress shop -- --defaults --api-root /shop/v2 --api-version 2.0.0 --docker
+```
 
 | Option | Default | Purpose |
 | --- | --- | --- |
@@ -41,7 +63,34 @@ With npm create, put `--` before the generator flags.
 | `--docker` | off | Generate a Dockerfile and .dockerignore |
 | `--skip-install` | off | Only write files. Install dependencies and run lint:fix before starting. |
 
-## Run the generated service
+## Use v11.1.0 with Yeoman
+
+Choose [generator-express-no-stress 11.1.0](https://www.npmjs.com/package/generator-express-no-stress/v/11.1.0)
+for the published Express 4 generator. Run these commands from the directory
+where you want to create your app.
+
+```sh
+npm install -g yo@8 generator-express-no-stress@11.1.0
+yo express-no-stress myapp
+cd myapp
+npm test
+npm run dev
+```
+
+The `yo@8` range selects the latest 8.x CLI. If you already have yo 4.3.0,
+you can keep it and install only `generator-express-no-stress@11.1.0`.
+
+For unattended generation, pass the options directly to Yeoman.
+
+```sh
+yo express-no-stress shop --defaults --api-root /shop/v2 --api-version 2.0.0 --docker
+```
+
+See the [v11.1.0 README](https://github.com/cdimascio/generator-express-no-stress/blob/v11.1.0/README.md)
+for all Yeoman options. The two commands create separate projects. Use a
+different app name when trying both in the same directory.
+
+## Run the generated v12 service
 
 - `npm run dev` starts a reloading development server.
 - `npm start` runs the server directly with Node.
