@@ -1,13 +1,13 @@
 {
-  "name": "<%= name %>",
+  "name": <%- JSON.stringify(name) %>,
   "version": "<%= version %>",
-  "description": "<%= description %>",
+  "description": <%- JSON.stringify(description) %>,
   "main": "index.js",
   "type": "module",
   "scripts": {
     "start": "node server/index.js",
     "dev": "nodemon server/index.js --config .nodemonrc.json | pino-pretty",
-    "dev:debug": "nodemon server --exec babel-node --config .nodemonrc.json --inspect | pino-pretty",
+    "dev:debug": "nodemon --config .nodemonrc.json --inspect server/index.js | pino-pretty",
     "test": "mocha --exit",
     "test:debug": "mocha --inspect-brk --exit",
     "lint": "eslint .",
@@ -25,20 +25,22 @@
     "swagger-express-middleware": "^4.0.2"
     <% } %>
   },
+  "overrides": {
+    "mocha": { "serialize-javascript": "^7.1.5" }
+  },
+  "resolutions": {
+    "mocha/serialize-javascript": "^7.1.5"
+  },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.0",
     "@eslint/js": "^9.22.0",
     "chai": "^5.2.0",
     "eslint": "^9.22.0",
-    "eslint-plugin-import": "^2.31.0",
     <% if (linter === 'airbnb') { %>
-    "eslint-config-airbnb-base-typescript-prettier": "^5.1.0",
-    <% } else { %>
-    "eslint-config-prettier": "^10.1.1",
-    "eslint-plugin-node": "^11.1.0",
-    "eslint-plugin-prettier": "^5.2.3",
-    "prettier": "^3.5.3",
+    "eslint-plugin-import": "^2.31.0",
     <% } %>
+    "eslint-plugin-prettier": "^5.5.7",
+    "prettier": "^3.10.3",
     "globals": "^16.0.0",
     "mocha": "^11.1.0",
     "nodemon": "^3.1.9",

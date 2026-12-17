@@ -1,9 +1,9 @@
 Description:
-    Scaffolds an API using ExpressJS and OpenAPI 3 (or Swagger 2)
-    Features automatic request/resopnse validation, interactive api doc, structured logged, and more.
+    Scaffolds an API using ExpressJS and OpenAPI 3
+    Features automatic request/response validation, interactive api doc, structured logged, and more.
 
 Example:
-    yo express-no-stress [appname] [--yarn] [--docker]
+    yo express-no-stress [appname] [--yarn] [--docker] [--defaults] [--skip-install]
 
 Then:
     Navigate to appname e.g. `cd [appname]/`

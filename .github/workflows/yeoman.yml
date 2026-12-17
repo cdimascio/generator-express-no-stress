@@ -1,0 +1,33 @@
+name: Yeoman compatibility
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        yo: ['4.3.0', '8']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm install --global yo@${{ matrix.yo }}
+      - run: npm test
+      - name: Test the packed generator
+        run: |
+          package=$(npm pack --silent)
+          mkdir -p "$RUNNER_TEMP/scaffold/node_modules"
+          cd "$RUNNER_TEMP/scaffold"
+          npm install --no-save "$GITHUB_WORKSPACE/$package"
+          yo express-no-stress demo --defaults --no-insight
+          cd demo
+          npm run lint
+          PORT=0 npm test

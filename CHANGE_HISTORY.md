@@ -1,3 +1,10 @@
+## 11.1.0
+
+* Support yo 8 while retaining yo 4.3.0, Express 4 and the existing interactive workflow.
+* Add unattended generation with `--defaults`, `--api-root`, `--api-version` and `--linter`. Honor `--skip-install`.
+* Apply the version prompt to package.json and the OpenAPI document. Escape descriptions for JSON and YAML.
+* Fix lint dependencies for both presets and use the native Node debugger.
+
 ##  (2025-03-09)
 
 * update README ([d55c4b8](https://github.com/cdimascio/generator-express-no-stress/commit/d55c4b8))

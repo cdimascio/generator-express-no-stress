@@ -1,10 +1,20 @@
 'use strict';
 const Generator = require('yeoman-generator');
 const path = require('path');
+const semver = require('semver');
 
 module.exports = class extends Generator {
   constructor(args, opts) {
-    super(args, opts);
+    // yo 8 exposes sharedFs only. Yeoman Generator 5.8 expects an editor too.
+    const env = opts.env;
+    const needsEditor = env && !env.fs && env.sharedFs;
+    if (needsEditor) env.fs = require('mem-fs-editor').create(env.sharedFs);
+    try {
+      super(args, opts);
+    } finally {
+      if (needsEditor) delete env.fs;
+    }
+    this.choiceType = needsEditor ? 'select' : 'list';
     this.argument('appname', { type: String, required: false });
     this.option('yarn', {
       description: 'Use Yarn as the package manager',
@@ -13,18 +23,32 @@ module.exports = class extends Generator {
       description: 'Install Docker artifacts including a Dockerfile',
     });
 
+    this.option('defaults', {
+      type: Boolean,
+      description: 'Use default prompt answers',
+    });
+    this.option('api-root', { type: String, description: 'Set the API root' });
+    this.option('api-version', {
+      type: String,
+      description: 'Set the initial version',
+    });
+    this.option('linter', {
+      type: String,
+      description: 'Select prettier or airbnb',
+    });
+
     this.useYarn = this.options.yarn;
     this.docker = this.options.docker;
     this.name = this.options.appname || 'myapp';
     this.description = 'My cool app';
-    this.version = '1.0.0';
-    this.apiRoot = '/api/v1';
+    this.version = this.options.apiVersion || '1.0.0';
+    this.apiRoot = this.options.apiRoot || '/api/v1';
     this.specification = 'openapi_3';
   }
 
   initializing() {}
 
-  prompting() {
+  async prompting() {
     const prompts = [
       {
         type: 'input',
@@ -42,7 +66,7 @@ module.exports = class extends Generator {
         message: `Version [${this.version}]`,
       },
       {
-        type: 'list',
+        type: this.choiceType,
         name: 'specification',
         message: `OpenAPI spec version`,
         choices: [
@@ -52,14 +76,14 @@ module.exports = class extends Generator {
         default: 'openapi_3',
       },
       {
-        type: 'list',
+        type: this.choiceType,
         name: 'linter',
         message: `Linter`,
         choices: [
           { name: 'Prettier', value: 'prettier' },
           { name: 'Airbnb', value: 'airbnb' },
         ],
-        default: 'prettier',
+        default: this.options.linter || 'prettier',
       },
     ];
 
@@ -71,14 +95,28 @@ module.exports = class extends Generator {
       });
     }
 
-    return this.prompt(prompts).then(r => {
-      this.name = r.name ? r.name : this.name;
-      this.description = r.description ? r.description : this.description;
-      this.version = r.version ? r.version : this.version;
-      this.apiRoot = r.apiRoot ? r.apiRoot.replace(/^\/?/, '/') : this.apiRoot;
-      this.linter = r.linter;
-      this.specification = r.specification;
-    });
+    const answers = this.options.defaults ? {} : await this.prompt(prompts);
+    this.name = answers.name || this.name;
+    if (path.isAbsolute(this.name) || this.name.split(/[\\/]/).includes('..')) {
+      throw new Error(
+        'The app directory must be inside the current directory.'
+      );
+    }
+    this.packageName =
+      this.name === '.' ? path.basename(this.destinationRoot()) : this.name;
+    this.description = answers.description || this.description;
+    const version = answers.apiVersion || this.version;
+    this.version = semver.valid(version);
+    if (!this.version) throw new Error('Use a semantic version like 1.0.0.');
+    const root = answers.apiRoot || this.apiRoot;
+    if (!/^\/?[\w.-]+(?:\/[\w.-]+)*\/?$/.test(root) && root !== '/') {
+      throw new Error('Use a path like /api/v1.');
+    }
+    this.apiRoot = root === '/' ? '' : '/' + root.replace(/^\/|\/$/g, '');
+    this.linter = answers.linter || this.options.linter || 'prettier';
+    if (!['airbnb', 'prettier'].includes(this.linter)) {
+      throw new Error('Choose prettier or airbnb.');
+    }
   }
 
   configuring() {}
@@ -115,15 +153,20 @@ module.exports = class extends Generator {
         };
 
         if (this.specification === 'openapi_3') {
-          copyOpts.globOptions.ignore.push(src + '/server/common/swagger.js');
-          copyOpts.globOptions.ignore.push(src + '/server/common/api.v2.yml');
+          copyOpts.globOptions.ignore.push(
+            this.templatePath('server/common/swagger.js')
+          );
+          copyOpts.globOptions.ignore.push(
+            this.templatePath('server/common/api.v2.yml')
+          );
         } else {
           files.push('server/common/api.v2.yml');
           copyOpts.globOptions.ignore.push(src + '/server/common/api.yml');
         }
         if (!this.docker) {
           copyOpts.globOptions.ignore.push(
-            src + '/+(Dockerfile|.dockerignore)'
+            this.templatePath('Dockerfile'),
+            this.templatePath('.dockerignore')
           );
         }
 
@@ -131,8 +174,8 @@ module.exports = class extends Generator {
         this.fs.copy(this.templatePath('.*'), dest, copyOpts);
 
         const opts = {
-          name: this.name,
-          title: this.name,
+          name: this.packageName,
+          title: this.packageName,
           description: this.description,
           version: this.version,
           apiRoot: this.apiRoot,
@@ -140,7 +183,7 @@ module.exports = class extends Generator {
           specification: this.specification,
         };
 
-        files.forEach(f => {
+        files.forEach((f) => {
           this.fs.copyTpl(
             this.templatePath(f),
             this.destinationPath(`${this.name}/${f}`),
@@ -165,21 +208,13 @@ module.exports = class extends Generator {
 
   conflicts() {}
 
-  install() {
-    const appDir = path.join(process.cwd(), this.name);
-    if (this.useYarn) {
-      this.spawnCommandSync('yarn', ['install'], { cwd: appDir });
-    } else {
-      this.spawnCommandSync('npm', ['install'], { cwd: appDir });
-    }
-  }
-
-  end() {
-    const appDir = path.join(process.cwd(), this.name);
-    if (this.useYarn) {
-      this.spawnCommandSync('yarn', ['lint:fix'], { cwd: appDir });
-    } else {
-      this.spawnCommandSync('npm', ['run', 'lint:fix'], { cwd: appDir });
+  async install() {
+    if (this.options.skipInstall) return;
+    const manager = this.useYarn ? 'yarn' : 'npm';
+    for (const args of [['install'], ['run', 'lint:fix']]) {
+      await this.spawnCommand(manager, args, {
+        cwd: this.destinationPath(this.name),
+      });
     }
   }
 };
