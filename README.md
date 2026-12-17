@@ -1,114 +1,140 @@
 # Express No Stress
 
-Generate a REST API with OpenAPI 3 validation, Swagger UI, structured logging,
-example routes and integration tests.
+Generate an Express 5 API in **TypeScript (default)** or **JavaScript**. Both
+templates include OpenAPI 3 validation, Swagger UI, structured request logs,
+health checks and integration tests.
 
-| Version | HTTP framework | How to start |
-| --- | --- | --- |
-| [v12 preview](#try-v12-locally) | Express 5 | Run the new CLI locally with `npm create` |
-| [v11.1.0 stable](#use-v1110-with-yeoman) | Express 4 | Install the published Yeoman generator |
+> **v12 preview** · The unified CLI is available from source. The published
+> [v11 Yeoman generators](#use-the-published-v11-generators) are still available
+> for Express 4. Existing projects stay unchanged.
 
-For either example, use Node 24.15 or newer on the 24.x line. The v12 CLI
-also supports Node 22.22.2+ on 22.x and Node 26+.
+## Try v12 from source
 
-## Try v12 locally
-
-**Version 12 is unpublished.** The following commands install the preview
-in a new directory. They leave your global npm packages unchanged.
+Use Node 24.15+ on the 24.x line, 22.22.2+ on 22.x, or 26+. These steps
+install the preview in a local directory without changing global packages.
 
 ```sh
 mkdir express-no-stress-preview
 cd express-no-stress-preview
-git clone --depth 1 --branch codex/create-express-no-stress https://github.com/cdimascio/generator-express-no-stress.git source
+git clone --depth 1 --branch codex/v12-typescript https://github.com/cdimascio/generator-express-no-stress.git source
 npm init -y
 npm install --no-save "./$(npm pack ./source --silent)"
 npm create express-no-stress myapp
+```
+
+Press **Enter** at the language prompt for TypeScript, or select **JavaScript**.
+The CLI also asks for the description, API root, API version, lint preset,
+Docker support and package manager. Use a new directory with an unscoped npm
+package name. The generator refuses to overwrite an existing project.
+
+Run the preview commands from the directory where you installed the local package.
+**Leave off `@latest` during the preview.** It looks up the unpublished CLI on npm.
+
+### Skip prompts
+
+Pick one of these examples. Put generator flags after the second `--`.
+
+```sh
+# TypeScript by default
+npm create express-no-stress catalog -- --defaults
+
+# JavaScript with Docker and a custom API root
+npm create express-no-stress orders -- --template javascript --defaults --docker --api-root /orders/v2
+```
+
+### Start the generated app
+
+```sh
 cd myapp
 npm test
 npm run dev
 ```
 
-Run the create command from the preview directory. Adding `@latest` asks
-the public registry for the package and returns a 404 until v12 is published.
-If you already have the v12 source checked out, you can also run `npm ci`
-and `node app/index.js myapp` from the repository root.
-
-The CLI asks for the app name if omitted, description, API root, version,
-lint preset, Docker support and package manager. Choose a new directory with
-an unscoped npm package name. The CLI refuses to overwrite existing directories.
-
-### After v12 is published
+Open [Swagger UI](http://localhost:3000/api-explorer/) or try the default
+API in a second terminal.
 
 ```sh
-npm create express-no-stress@latest myapp
+curl http://localhost:3000/api/v1/examples
+curl -i -H 'Content-Type: application/json' -d '{"name":"demo"}' http://localhost:3000/api/v1/examples
+curl http://localhost:3000/ready
 ```
 
-### Automate v12 generation
+## Choose a template
 
-Pass generator options after `--`. This example runs from the preview directory
-and creates a service with Docker support without asking questions.
+| | TypeScript | JavaScript |
+| --- | --- | --- |
+| CLI flag | `--template typescript` | `--template javascript` |
+| Entry point | `server/index.ts` | `server/index.js` |
+| Register routes | `server/routes.ts` | `server/routes.js` |
+| Type checking | `npm run typecheck` | — |
+| Production | `npm run build` then `npm start` | `npm start` |
 
-```sh
-npm create express-no-stress shop -- --defaults --api-root /shop/v2 --api-version 2.0.0 --docker
-```
+Both generate native ES modules. TypeScript uses strict checking and `tsx`
+for development. The production build writes JavaScript and the API spec to
+`dist/`. JavaScript projects run directly on Node.
+
+### CLI options
 
 | Option | Default | Purpose |
 | --- | --- | --- |
-| `--defaults` | off | Skip prompts |
+| `--template` | `typescript` | Choose `typescript` or `javascript` |
+| `--defaults` | off | Skip prompts and use supplied options or defaults |
 | `--description` | My cool app | Set the app description |
-| `--api-root` | /api/v1 | Set the API base path |
-| `--api-version` | 1.0.0 | Set the package and OpenAPI version |
-| `--linter` | prettier | Select prettier or airbnb |
+| `--api-root` | `/api/v1` | Set the API base path |
+| `--api-version` | `1.0.0` | Set the generated package and OpenAPI version |
+| `--linter` | `prettier` | Select `prettier` or `airbnb` |
 | `--yarn` | off | Install with Yarn Classic |
 | `--docker` | off | Generate a Dockerfile and .dockerignore |
-| `--skip-install` | off | Only write files. Install dependencies and run lint:fix before starting. |
+| `--skip-install` | off | Write files only. Run install and `lint:fix` before starting. |
 
-## Use v11.1.0 with Yeoman
+## Customize your service
 
-Choose [generator-express-no-stress 11.1.0](https://www.npmjs.com/package/generator-express-no-stress/v/11.1.0)
-for the published Express 4 generator. Run these commands from the directory
-where you want to create your app.
+- Describe endpoints in `server/common/api.yml` and register the routes in
+  `server/routes.ts` or `server/routes.js`. Requests are validated against
+  the spec. Set `OPENAPI_ENABLE_RESPONSE_VALIDATION=true` in `.env` to validate responses.
+- Run `npm run lint` or `npm run lint:fix` for ESLint and Prettier. Use
+  `npm run dev:debug` or `npm run test:debug` for the Node inspector.
+- Check `/health` for liveness and `/ready` for readiness. Match the
+  `X-Request-ID` response header to the `requestId` field in JSON logs.
+- With `--docker`, run `docker build -t myapp .` and
+  `docker run --rm -p 3000:3000 myapp` from the generated project.
+
+## Use the published v11 generators
+
+Choose one of these for the existing Express 4 workflow. These commands install
+the Yeoman tools globally. Use different app names if you try both.
+
+### JavaScript · v11.1.0
 
 ```sh
 npm install -g yo@8 generator-express-no-stress@11.1.0
-yo express-no-stress myapp
-cd myapp
-npm test
+yo express-no-stress my-js-app
+cd my-js-app
 npm run dev
 ```
 
-The `yo@8` range selects the latest 8.x CLI. If you already have yo 4.3.0,
-you can keep it and install only `generator-express-no-stress@11.1.0`.
+The JavaScript generator also supports yo 4.3.0. For unattended generation,
+run `yo express-no-stress shop --defaults --docker`. See the
+[v11.1.0 guide](https://github.com/cdimascio/generator-express-no-stress/blob/v11.1.0/README.md).
 
-For unattended generation, pass the options directly to Yeoman.
+### TypeScript · v11.2.2
 
 ```sh
-yo express-no-stress shop --defaults --api-root /shop/v2 --api-version 2.0.0 --docker
+npm install -g yo@4.3.0 generator-express-no-stress-typescript@11.2.2
+yo express-no-stress-typescript my-ts-app
+cd my-ts-app
+npm run dev
 ```
 
-See the [v11.1.0 README](https://github.com/cdimascio/generator-express-no-stress/blob/v11.1.0/README.md)
-for all Yeoman options. The two commands create separate projects. Use a
-different app name when trying both in the same directory.
+See the [legacy TypeScript repository](https://github.com/cdimascio/generator-express-no-stress-typescript).
+Review the [Express 5 migration guide](https://expressjs.com/en/guide/migrating-5.html)
+when porting routes or middleware.
 
-## Run the generated v12 service
+## Developing the generator
 
-- `npm run dev` starts a reloading development server.
-- `npm start` runs the server directly with Node.
-- `npm test` runs Mocha, Chai and Supertest against an in-process app.
-- `npm run lint` checks the project with ESLint 10 and Prettier.
-- `npm run dev:debug` and `npm run test:debug` enable the Node inspector.
-
-Open [Swagger UI](http://localhost:3000/api-explorer/) to explore the API.
-The default spec is at `/api/v1/spec`. To add endpoints, edit
-`server/common/api.yml` and `server/routes.js`. Set
-`OPENAPI_ENABLE_RESPONSE_VALIDATION=true` in `.env` for response validation.
-
-## Migrating from Yeoman
-
-Existing generated projects are unchanged. Version 12 generates a new Express 5
-application. Review the [Express 5 migration guide](https://expressjs.com/en/guide/migrating-5.html)
-when porting custom middleware or routes. The previous generator remains available
-as `generator-express-no-stress@11` for users who need Express 4.
+From the v12 checkout, run `npm ci`, `npm test` and `node app/index.js myapp`.
+After the public v12 release, the standalone command will be
+`npm create express-no-stress@latest myapp`.
 
 ## License
 

@@ -7,12 +7,12 @@ class ExamplesService {
     return db.all();
   }
 
-  byId(id) {
+  byId(id<%- type('number') %>) {
     l.info(`${this.constructor.name}.byId(${id})`);
     return db.byId(id);
   }
 
-  create(name) {
+  create(name<%- type('string') %>) {
     return db.insert(name);
   }
 }

@@ -34,7 +34,7 @@ export default class ExpressServer {
     app.use(middleware({ apiSpec, validateResponses }));
   }
 
-  router(routes) {
+  router(routes<%- type('(app: express.Express) => void') %>) {
     routes(this.app);
     this.app.use(errorHandler);
     this.ready = true;

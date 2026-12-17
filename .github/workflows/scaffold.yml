@@ -11,6 +11,7 @@ jobs:
     strategy:
       matrix:
         node: [22, 24, 26]
+        template: [typescript, javascript]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,8 +29,12 @@ jobs:
           cd "$RUNNER_TEMP/scaffold"
           npm init -y
           npm install --no-save "$GITHUB_WORKSPACE/$package"
-          npm create express-no-stress demo -- --defaults --docker
+          npm create express-no-stress demo -- --defaults --docker --template ${{ matrix.template }}
           cd demo
           npm run lint
+          if [ "${{ matrix.template }}" = typescript ]; then
+            npm run typecheck
+            npm run build
+          fi
           OPENAPI_ENABLE_RESPONSE_VALIDATION=true npm test
           if [ "${{ matrix.node }}" = "24" ]; then docker build -t demo .; fi

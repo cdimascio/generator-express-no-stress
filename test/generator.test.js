@@ -34,12 +34,18 @@ function fixture(t) {
     );
 }
 
-test("defaults use Express 5 and exclude Docker files", (t) => {
+test("defaults use TypeScript and Express 5 and exclude Docker files", (t) => {
   const run = fixture(t);
   run();
   const pkg = JSON.parse(readFileSync("myapp/package.json"));
   assert.match(pkg.dependencies.express, /^\^5\./);
   assert.equal(pkg.version, "1.0.0");
+  assert.ok(existsSync("myapp/server/index.ts"));
+  assert.ok(existsSync("myapp/test/runtime.ts"));
+  assert.ok(existsSync("myapp/tsconfig.json"));
+  assert.ok(existsSync("myapp/public/api-explorer/start.js"));
+  assert.ok(!existsSync("myapp/server/index.js"));
+  assert.ok(pkg.devDependencies.typescript);
   assert.ok(existsSync("myapp/.env"));
   assert.ok(existsSync("myapp/.gitignore"));
   assert.ok(!existsSync("myapp/Dockerfile"));
@@ -54,6 +60,8 @@ test("custom values survive JSON and YAML rendering", (t) => {
   const description = "O'Reilly: \"hello\" #1";
   run(
     "shop",
+    "--template",
+    "javascript",
     "--api-root",
     "store/v2/",
     "--api-version",
@@ -67,6 +75,8 @@ test("custom values survive JSON and YAML rendering", (t) => {
   );
   const pkg = JSON.parse(readFileSync("shop/package.json"));
   assert.equal(pkg.description, description);
+  assert.ok(!existsSync("shop/tsconfig.json"));
+  assert.ok(!pkg.devDependencies.typescript);
   assert.equal(pkg.version, "2.1.0");
   assert.ok(pkg.devDependencies["eslint-plugin-import-x"]);
   assert.ok(readFileSync("shop/Dockerfile", "utf8").includes("yarn.lock"));
@@ -84,6 +94,7 @@ test("custom values survive JSON and YAML rendering", (t) => {
 });
 
 test("rejects invalid paths and options before writing", () => {
+  assert.throws(() => normalize({ template: "unknown" }), /typescript or javascript/);
   assert.throws(() => normalize({ name: "../escape" }), /package name/);
   assert.throws(() => normalize({ name: "." }), /package name/);
   assert.throws(() => normalize({ apiRoot: "a//b" }), /API path/);
