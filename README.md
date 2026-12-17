@@ -1,8 +1,10 @@
-# 🚂 generator-express-no-stress
+# 🚂 Express No Stress
 
-![](https://img.shields.io/badge/status-stable-green.svg) ![](https://img.shields.io/npm/v/generator-express-no-stress.svg) [![Codacy Badge](https://api.codacy.com/project/badge/Grade/56c006ccc44c47f49d12b6b35fcf35da)](https://www.codacy.com/app/cdimascio/generator-express-no-stress?utm_source=github.com&utm_medium=referral&utm_content=cdimascio/generator-express-no-stress&utm_campaign=Badge_Grade) [![](https://img.shields.io/gitter/room/cdimascio-oss/community?color=%23eb205a)](https://gitter.im/cdimascio-oss/community) [![All Contributors](https://img.shields.io/badge/all_contributors-4-orange.svg?style=flat-square)](#contributors-) ![](https://img.shields.io/badge/license-MIT-blue.svg)
+![](https://img.shields.io/badge/status-stable-green.svg) [![npm version](https://img.shields.io/npm/v/create-express-no-stress.svg)](https://www.npmjs.com/package/create-express-no-stress) [![Codacy Badge](https://api.codacy.com/project/badge/Grade/56c006ccc44c47f49d12b6b35fcf35da)](https://www.codacy.com/app/cdimascio/generator-express-no-stress?utm_source=github.com&utm_medium=referral&utm_content=cdimascio/generator-express-no-stress&utm_campaign=Badge_Grade) [![](https://img.shields.io/gitter/room/cdimascio-oss/community?color=%23eb205a)](https://gitter.im/cdimascio-oss/community) [![All Contributors](https://img.shields.io/badge/all_contributors-4-orange.svg?style=flat-square)](#contributors-) ![](https://img.shields.io/badge/license-MIT-blue.svg)
 
-Create awesome [Express.js](http://www.expressjs.com) applications with best of breed tech including native ES modules, structured logging with [Pino](https://github.com/pinojs/pino), API validation and interactive documentation using an [OpenAPI 3.x](https://swagger.io/specification/), environment based config with [dotenv](https://github.com/motdotla/dotenv), and linting with [ESLint](http://eslint.org/).
+Create an **Express 5** REST API with **TypeScript** (the default) or **JavaScript**. Version 12 uses `npm create` and includes OpenAPI validation, interactive docs, and a working example you can test right away. No global install is required.
+
+[Quick start](#quick-start) · [Prompts](#choose-your-settings) · [Features](#what-you-get) · [Yeoman v11.1.0](#use-v1110-with-yeoman)
 
 [![GitHub stars](https://img.shields.io/github/stars/cdimascio/generator-express-no-stress.svg?style=social&label=Star&maxAge=2592000)](https://GitHub.com/cdimascio/generator-express-no-stress/stargazers/) [![Twitter URL](https://img.shields.io/twitter/url/https/github.com/cdimascio/generator-express-no-stress.svg?style=social)](https://twitter.com/intent/tweet?text=Check%20out%20express-no-stress%20by%20%40CarmineDiMascio%20https%3A%2F%2Fgithub.com%2Fcdimascio%2Fgenerator-express-no-stress%20%F0%9F%91%8D)
 
@@ -10,316 +12,153 @@ Create awesome [Express.js](http://www.expressjs.com) applications with best of 
 <img src="https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/express-no-stress-logo-v.png">
 </p>
 
-generator-express-no-stress gets you up and running in seconds. It's ridiculously easy to configure. Heck, just take the defaults. Start it. Write code.
+## Quick start
 
-This generator scaffolds a fully functioning REST API server, complete with interactive documentation, API request and response validation, structured logging, environment driven config, and more. Simply run the generator and smile :-D
+Use Node.js 24.15.0 or newer on the 24.x line. Node.js 22.22.2+ on 22.x and Node.js 26+ also work.
 
-[Here's what you get!](#what-you-get)
+Create a **TypeScript** app with the defaults, install its dependencies, and start the development server.
 
-## Install
-
-Use a current Node 24 LTS release (24.15 or newer) with yo 8.
-Existing yo 4.3.0 installations can also use this version.
-
-```shell
-npm install -g yo@8 generator-express-no-stress
-```
-
-- See [here](#usage-cli) for use with Yarn and/or Docker
-- For unattended generation, use `yo express-no-stress myapp --defaults`.
-
-## Scaffold
-
-```shell
-yo express-no-stress myapp
+```sh
+npm create express-no-stress@latest myapp -- --defaults
 cd myapp
-```
-
-## Run
-
-Run in _development mode_:
-
-```shell
 npm run dev
 ```
 
-Package and run in _production mode_
+Open [Swagger UI](http://localhost:3000/api-explorer/) or try the sample API in another terminal.
 
-```shell
-npm start
+```sh
+curl http://localhost:3000/api/v1/examples
+curl -i -H 'Content-Type: application/json' -d '{"name":"demo"}' http://localhost:3000/api/v1/examples
 ```
 
-## Test
+Prefer **JavaScript**? Choose it in the prompts or run this from the parent directory.
 
-```shell
-npm test
+```sh
+npm create express-no-stress@latest my-js-app -- --defaults --template javascript
 ```
 
-## Debug
+## Choose your settings
 
-Run one of the following, then attach your favorite inspector e.g. [VSCode](#debug-in-vscode):
+Run without an app name to see every prompt. Press Enter to accept each default.
 
-```shell
-# debug the server
-npm run dev:debug
-
-# debug the tests
-npm run test:debug
+```sh
+npm create express-no-stress@latest
 ```
 
-## Try it!
+Here’s how to create a JavaScript API for a bookshop with Docker and Yarn Classic.
 
-- Interactive API doc at [http://localhost:3000/api-explorer](http://localhost:3000/api-explorer)
-- Landing page at [http://localhost:3000](http://localhost:3000)
+| Prompt | Default | Bookshop example | CLI equivalent |
+| --- | --- | --- | --- |
+| Language | TypeScript | JavaScript | `--template javascript` |
+| App name | `myapp` | `bookshop` | `bookshop` before `--` |
+| App description | My cool app | Book catalog API | `--description "Book catalog API"` |
+| API root | `/api/v1` | `/api/v2` | `--api-root /api/v2` |
+| Version | `1.0.0` | `2.0.0` | `--api-version 2.0.0` |
+| Lint rules | Prettier | Airbnb-style | `--linter airbnb` |
+| Include Docker files? | No | Yes | `--docker` |
+| Package manager | npm | Yarn Classic | `--yarn` |
 
----
+The app name becomes the directory and npm package name. Choose a lowercase name for a new directory. **Version** sets the app version in both `package.json` and the OpenAPI document.
 
-## Usage: CLI
+To repeat the same choices without prompts, install Yarn Classic first and run the following command.
 
-```shell
-yo express-no-stress [appname] [--yarn] [--docker] [--defaults] [--skip-install]
-```
-
-| Option     | default | Description                                                                |
-| ---------- | ------- | -------------------------------------------------------------------------- |
-| `appname`  | myapp   | The application folder                                                     |
-| `--yarn`   | -       | Use the [`yarn`](https://yarnpkg.com) package manager, instead of `npm`    |
-| `--docker` |         | Install [Docker](https://www.docker.com/) artifacts including a Dockerfile |
-| `--defaults` | | Skip prompts and use the supplied options or defaults |
-| `--api-root` | /api/v1 | Base path for the API |
-| `--api-version` | 1.0.0 | Initial package and API version |
-| `--linter` | prettier | Choose `prettier` or `airbnb` |
-| `--skip-install` | | Write files without running install or lint |
-
-## Usage: Project
-
-The sections below describe all usage options available once the project is generated/scaffolded.
-
-### npm targets
-
-| Target               | Description                                                              |
-| -------------------- | ------------------------------------------------------------------------ |
-| `npm run dev`        | Run in _development_ mode                                                |
-| `npm run dev:debug`  | Debug in _development_ mode                                              |
-| `npm run test`       | Run tests                                                                |
-| `npm run test:debug` | Debug tests                                                              |
-| `npm run lint`       | View a listing of all errors discovered by the linter                    |
-| `npm run lint:fix`   | Fix all errors discovered by the linter                                  |
-| `npm start`          | Run the in _production_ mode. |
-
-### Debug in VSCode
-
-Add these [contents](https://github.com/cdimascio/generator-express-no-stress/blob/next/assets/.vscode/launch.json) to your `.vscode/launch.json` file
-
-### Debug in WebStorm
-
-1. Start debug in _development_ mode via `npm run dev:debug`
-2. From the "Run" menu, select "Debug"
-3. Select "Edit Configurations..."
-4. From the list of Templates on the left side of the dialog, select "Attach to Node.js/Chrome"
-5. Press the "Debug" button to attach the WebStorm debugger
-
-
-### Deploy to the Cloud
-
-e.g. CloudFoundry
-
-```
-cf push myapp
-```
-
-### Use Yarn
-
-```
-# scaffold
-yo express-no-stress myapp --yarn
-cd myapp
-
-# run in development mode
+```sh
+npm create express-no-stress@latest bookshop -- --defaults \
+  --template javascript \
+  --description "Book catalog API" \
+  --api-root /api/v2 \
+  --api-version 2.0.0 \
+  --linter airbnb \
+  --docker --yarn
+cd bookshop
 yarn run dev
-
-# run in production mode
-yarn start
-
-# test
-yarn test
 ```
 
----
+- Use `--` to pass options through npm. Supplied values skip their prompts.
+- Use `--defaults` for unattended runs. Any options you supply override the defaults.
+- Add `--skip-install` to write files only. Run `npm install` and `npm run lint:fix` in the app directory afterward, or use the equivalent Yarn commands.
+- Run `npm create express-no-stress@latest -- --help` for all options.
 
-## What you get!
+## What you get
 
-- [Express.js](http://www.expressjs.com) - Fast, unopinionated
-  , minimalist web framework for Node.js
-- [Pino](https://github.com/pinojs/pino) - Extremely fast node.js logger, inspired by Bunyan. It also includes a shell utility to pretty-print its log files
-- [dotenv](https://github.com/motdotla/dotenv) - Loads environment variables from .env for nodejs projects
-- [ESLint](http://eslint.org/) - a pluggable linting utility for JavaScript and JSX
+| Feature | What it does |
+| --- | --- |
+| [Express 5](https://expressjs.com/) | Start with a working REST API, example routes, controllers, and a service using native ES modules. |
+| TypeScript or JavaScript | TypeScript uses strict checks, `tsx` in development, and `tsc` for production. JavaScript runs directly in Node.js. |
+| [OpenAPI 3](https://swagger.io/specification/) | Define endpoints and validation rules in `server/common/api.yml`. Request validation is on by default. Response validation is optional. |
+| [Swagger UI](https://swagger.io/tools/swagger-ui/) | Browse the API and send requests from `/api-explorer/`. |
+| [Pino](https://github.com/pinojs/pino) | Read formatted logs in development and match a response’s `X-Request-ID` to its structured request log. |
+| [dotenv](https://github.com/motdotla/dotenv) | Configure the port, log level, request size limit, and spec URL in `.env`. |
+| HTTP security | Helmet sets response headers. Unexpected server errors return a generic message. |
+| Health and shutdown | Check liveness at `/health` and readiness at `/ready`. The server gives active requests time to finish on shutdown. |
+| Tests | Run Mocha, Chai, and Supertest integration tests for routes, validation, documentation, and readiness. |
+| [ESLint](https://eslint.org/) | Choose Prettier or Airbnb-style rules and run automatic fixes. |
+| Optional Docker files | Generate a Dockerfile and `.dockerignore`. TypeScript builds in a separate stage. |
 
-  Choose from the following ESLint lint rules:
+## Work on your app
 
-     - [Airbnb](https://github.com/airbnb/javascript) - A mostly reasonable approach to JavaScript
-     - [Prettier](https://github.com/prettier/prettier) - Prettier is an opinionated code formatter
+Run these commands inside the generated directory. If you selected Yarn Classic, replace `npm` with `yarn`.
 
-- [Swagger](http://swagger.io/) - is a simple yet powerful representation of your RESTful API
-- [SwaggerUI](http://swagger.io/) - dynamically generate beautiful documentation and sandbox from a Swagger-compliant API
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Restart the development server when source files change. |
+| `npm test` | Run integration tests. |
+| `npm run lint` / `npm run lint:fix` | Check code or apply automatic fixes. |
+| `npm run dev:debug` / `npm run test:debug` | Attach a Node.js debugger to the server or tests. |
+| `npm run typecheck` | Check TypeScript without writing output. |
+| `npm run build` | Compile TypeScript and copy the OpenAPI document to `dist/`. |
+| `npm start` | Run the production server. Build first for TypeScript. |
 
-### API Validation
+### Add an endpoint
 
-Simply describe your APIs with Swagger and automagically get for free:
+Register the route in `server/routes.ts` or `server/routes.js` and describe it in `server/common/api.yml`. Follow the examples in `server/api/` and add an integration test in `test/`.
 
-- Interactive documentation
-- API request validation (OpenAPI 3.x)
-- API response validation
-  - To enable set `OPENAPI_ENABLE_RESPONSE_VALIDATION=true` in `.env`
-  
+[express-openapi-validator](https://github.com/cdimascio/express-openapi-validator) checks requests against the spec. To check responses too, set `OPENAPI_ENABLE_RESPONSE_VALIDATION=true` in `.env` and restart the server.
 
-#### Interactive API Doc
+### Explore the API
 
-![](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/interactive-doc1.png)
+Open [Swagger UI](http://localhost:3000/api-explorer/) to inspect the example operations. The default [OpenAPI document](http://localhost:3000/api/v1/spec) is served at `/api/v1/spec`.
 
-#### API Validation!
+![Swagger UI overview](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/interactive-doc1.png)
 
-Oops! I the API caller forgot to pass a `name` field, no stress, we've got this!
+Expand an operation to try a request from the browser.
 
-![](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/api-validation.png)
+![Interactive API documentation](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/interactive-doc.png)
 
-### Structured Logging
+### Try request validation
 
-Structured logging out of the box!
+Send an empty object to see how the API handles a missing required `name`.
 
-#### raw
-
-![](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/logging-raw.png)
-
-#### pretty
-
-Structured logging pretty printed by default - great for dev!
-
-![](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/logging-pretty.png)
-
-### API Validation Example
-
-Simply describe your APIs with Swagger and automatically get:
-
-- API request validation
-- Interactive documentation
-
-### example
-
-#### Swagger API spec
-
-```yaml
-swagger: '2.0'
-info:
-  version: 1.0.0
-  title: myapp
-  description: My cool app
-basePath: /api/v1
-tags:
-  - name: Examples
-    description: Simple example endpoints
-  - name: Specification
-    description: The swagger API specification
-
-consumes:
-  - application/json
-produces:
-  - application/json
-
-definitions:
-  ExampleBody:
-    type: object
-    title: example
-    required:
-      - name
-    properties:
-      name:
-        type: string
-        example: no_stress
-
-paths:
-  /examples:
-    get:
-      tags:
-        - Examples
-      description: Fetch all examples
-      responses:
-        200:
-          description: Returns all examples
-    post:
-      tags:
-        - Examples
-      description: Create a new example
-      parameters:
-        - name: example
-          in: body
-          description: an example
-          required: true
-          schema:
-            $ref: '#/definitions/ExampleBody'
-      responses:
-        200:
-          description: Returns all examples
-
-  /examples/{id}:
-    get:
-      tags:
-        - Examples
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: The id of the example to retrieve
-          type: integer
-      responses:
-        200:
-          description: Return the example with the specified id
-        404:
-          description: Example not found
-
-  /spec:
-    get:
-      tags:
-        - Specification
-      responses:
-        200:
-          description: Return the API specification
+```sh
+curl -i -H 'Content-Type: application/json' -d '{}' http://localhost:3000/api/v1/examples
 ```
 
-#### Invoke a POST request via the Interactive doc
+![Validation error for a missing name](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/api-validation.png)
 
-![](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/interactive-doc.png)
+### Read the logs
 
-### Linting
+Pino writes structured JSON logs in production.
 
-express-no-stress uses [ESLint](http://eslint.org/) and provides two choices, Airbnb or Prettier.
+![Structured JSON logs](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/logging-raw.png)
 
-To add your own ESLint customizations, edit`eslint.conf.mjs`.
+Development mode formats the same events for the terminal.
 
-Note that the Airbnb variant provides a slightly modified Airbnb [base](https://github.com/airbnb/javascript/tree/master/packages/eslint-config-airbnb-base) configuration.
+![Formatted development logs](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/logging-pretty.png)
 
-## FAQ
-**Q**: How do I modify the example API and make it my own?
+## Use v11.1.0 with Yeoman
 
-**A**: There are two key files that enable you to customize and describe your API:
-1. `server/routes.js` - This references the implementation of all of your routes. Add as many routes as you like and point each route your express handler functions.
-2. `server/common/api.yaml` - This file contains your [OpenAPI spec](https://swagger.io/specification/). Describe your API here. It's recommended that you to declare any and all validation logic in this YAML. `express-no-stress-typescript`  uses [express-openapi-validator](https://github.com/cdimascio/express-openapi-validator) to automatically handle all API validation based on what you've defined in the spec.
+![](https://img.shields.io/npm/v/generator-express-no-stress.svg)
 
-**Q**: I previously generated an app, but I want to change the API root. How do I do this?
+**11.1.0 is the last Yeoman release.** To keep generating Express 4 JavaScript apps with the original workflow, use Node.js 24.15+ on 24.x and pin the generator to that version.
 
-**A**: You need to make to small changes
-  1. Modify `server/routes.js`
-  ```javascript
-     // Change your original path e.g. /api/v1/examples, to:
-     app.use('/api/v2/examples', examplesRouter);
-   ```
+```sh
+npm install -g yo@8 generator-express-no-stress@11.1.0
+yo express-no-stress myapp
+cd myapp
+npm run dev
+```
 
-  2. Modify `server/common/api.yaml` and update the api root:
-  ```yaml
-    # Change e.g. /api/v1 to /api/v2
-    servers:
-    - url: /api/v2   
-  ```
+For a noninteractive run, use `yo express-no-stress myapp --defaults`. Existing generated apps can keep their current dependencies and scripts.
 
 ## License
 
