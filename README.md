@@ -16,13 +16,24 @@ Create an **Express 5** REST API with **TypeScript** (the default) or **JavaScri
 
 Use Node.js 24.15.0 or newer on the 24.x line. Node.js 22.22.2+ on 22.x and Node.js 26+ also work.
 
-Create a **TypeScript** app with the defaults, install its dependencies, and start the development server.
+Run the interactive setup to choose **TypeScript** or **JavaScript**.
+
+```sh
+npm create express-no-stress@latest myapp
+```
+
+The project is still **Express No Stress**. The command above runs the `create-express-no-stress` npm package. The original `generator-express-no-stress` package remains available for [Yeoman v11.1.0](#use-v1110-with-yeoman).
+
+To skip the prompts and use **TypeScript** with npm, run this instead.
 
 ```sh
 npm create express-no-stress@latest myapp -- --defaults
 cd myapp
+npm test
 npm run dev
 ```
+
+Both commands create a new directory and install dependencies. If you used the interactive setup, run `cd myapp` and `npm run dev` to start the server.
 
 Open [Swagger UI](http://localhost:3000/api-explorer/) or try the sample API in another terminal.
 
@@ -108,6 +119,29 @@ Run these commands inside the generated directory. If you selected Yarn Classic,
 | `npm run typecheck` | Check TypeScript without writing output. |
 | `npm run build` | Compile TypeScript and copy the OpenAPI document to `dist/`. |
 | `npm start` | Run the production server. Build first for TypeScript. |
+
+### Run in production
+
+For TypeScript, check the types and compile the server before starting it.
+
+```sh
+npm run typecheck
+npm run build
+npm start
+```
+
+Deploy `dist/` and `public/` together with the production dependencies. JavaScript apps run directly from `server/` with `npm start`.
+
+### Run with Docker
+
+If you selected Docker, build from the generated app directory after installing dependencies. Stop the development server first to free port 3000.
+
+```sh
+docker build -t myapp .
+docker run --rm -p 127.0.0.1:3000:3000 myapp
+```
+
+Check [readiness](http://localhost:3000/ready) before sending API requests.
 
 ### Add an endpoint
 

@@ -1,14 +1,18 @@
 {
   "name": "create-express-no-stress",
   "version": "12.0.0",
-  "description": "Scaffold an Express 5 API with OpenAPI 3 validation and interactive docs.",
+  "description": "Create an Express 5 REST API in TypeScript or JavaScript with OpenAPI 3 validation and Swagger UI.",
+  "homepage": "https://github.com/cdimascio/generator-express-no-stress#readme",
+  "bugs": {
+    "url": "https://github.com/cdimascio/generator-express-no-stress/issues"
+  },
   "scripts": {
     "test": "node --test test/generator.test.js"
   },
   "author": "Carmine DiMascio <cdimascio@gmail.com> (https://github.com/cdimascio)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/cdimascio/generator-express-no-stress"
+    "url": "git+https://github.com/cdimascio/generator-express-no-stress.git"
   },
   "license": "MIT",
   "dependencies": {
@@ -20,6 +24,8 @@
   },
   "keywords": [
     "express",
+    "typescript",
+    "javascript",
     "scaffold",
     "openapi",
     "swagger",
