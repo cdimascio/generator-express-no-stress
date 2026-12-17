@@ -3,7 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import swaggerUI from 'swagger-ui-dist';
-import OpenApiValidator from 'express-openapi-validator';
+import { middleware } from 'express-openapi-validator';
 import errorHandler from '../api/middlewares/error.handler.js';
 import requestLog from '../api/middlewares/request.js';
 import config from './env.js';
@@ -31,7 +31,7 @@ export default class ExpressServer {
     app.use('/api-explorer', express.static(swaggerUI.getAbsoluteFSPath(), { index:false }));
     app.get('/api-explorer/config.json', (req,res) => res.json({url:specPath}));
     app.get(specPath, (req, res) => res.sendFile(apiSpec));
-    app.use(OpenApiValidator.middleware({ apiSpec, validateResponses }));
+    app.use(middleware({ apiSpec, validateResponses }));
   }
 
   router(routes) {

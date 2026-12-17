@@ -49,15 +49,6 @@ function input(message, fallback) {
   return ask(text({ message, placeholder: fallback, defaultValue: fallback }));
 }
 
-async function prompts(app) {
-  intro("Express No Stress · OpenAPI 3");
-  app.name ??= await input("App name", "myapp");
-  app.description ??= await input("App description", "My cool app");
-  await apiSettings(app);
-  await tooling(app);
-  outro("Creating your application");
-}
-
 async function apiSettings(app) {
   app.apiRoot ??= await input("API root", "/api/v1");
   app.version ??= await input("Version", "1.0.0");
@@ -88,6 +79,30 @@ async function tooling(app) {
     )) === "yarn";
 }
 
+async function prompts(app) {
+  intro("Express No Stress · OpenAPI 3");
+  app.name ??= await input("App name", "myapp");
+  app.description ??= await input("App description", "My cool app");
+  await apiSettings(app);
+  await tooling(app);
+  outro("Creating your application");
+}
+
+async function create(project, skipInstall) {
+  const cwd = await generate(project);
+  const manager = project.yarn ? "yarn" : "npm";
+  const steps = ["cd ./" + project.name];
+  if (skipInstall) {
+    steps.push(manager + " install", manager + " run lint:fix");
+  } else {
+    const run = (args) => execa(manager, args, { cwd, stdio: "inherit" });
+    await run(["install"]);
+    await run(["run", "lint:fix"]);
+  }
+  steps.push(manager + " run dev");
+  stdout.write(steps.join("\n") + "\n");
+}
+
 async function main() {
   const { values, positionals } = parseArgs({
     options,
@@ -113,21 +128,6 @@ async function main() {
     await prompts(app);
   }
   await create(normalize(app), values["skip-install"]);
-}
-
-async function create(project, skipInstall) {
-  const cwd = await generate(project);
-  const manager = project.yarn ? "yarn" : "npm";
-  const steps = ["cd ./" + project.name];
-  if (skipInstall) {
-    steps.push(manager + " install", manager + " run lint:fix");
-  } else {
-    const run = (args) => execa(manager, args, { cwd, stdio: "inherit" });
-    await run(["install"]);
-    await run(["run", "lint:fix"]);
-  }
-  steps.push(manager + " run dev");
-  stdout.write(steps.join("\n") + "\n");
 }
 
 main().catch((error) => {

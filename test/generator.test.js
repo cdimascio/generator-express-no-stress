@@ -51,7 +51,7 @@ test("defaults use Express 5 and exclude Docker files", (t) => {
 
 test("custom values survive JSON and YAML rendering", (t) => {
   const run = fixture(t);
-  const description = 'O\'Reilly: "hello" #1';
+  const description = "O'Reilly: \"hello\" #1";
   run(
     "shop",
     "--api-root",

@@ -89,6 +89,8 @@ async function writeOutput(root, { dir, name, contents }) {
   // The root is newly created and private. Check the resolved parent before writing.
   // eslint-disable-next-line security/detect-non-literal-fs-filename
   await mkdir(dirname(target), { recursive: true });
+  // Resolve the checked parent again to detect redirected output paths.
+  // eslint-disable-next-line security/detect-non-literal-fs-filename
   const parent = await realpath(dirname(target));
   const output = childPath(root, resolve(parent, name));
   // eslint-disable-next-line security/detect-non-literal-fs-filename
