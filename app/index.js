@@ -3,6 +3,43 @@ const Generator = require("yeoman-generator");
 const path = require("path");
 const semver = require("semver");
 
+function projectName(name, base) {
+  if (path.isAbsolute(name) || name.split(/[\\/]/).includes("..")) {
+    throw new Error("The app directory must be inside the current directory.");
+  }
+  return name === "." ? path.basename(base) : name;
+}
+
+function apiPath(root) {
+  if (root === "/") {
+    return "";
+  }
+  const segments = root.replace(/^\/|\/$/g, "").split("/");
+  if (
+    !segments.every(
+      (part) => /^[\w.-]+$/.test(part) && part !== "." && part !== ".."
+    )
+  ) {
+    throw new Error("Use a path like /api/v1.");
+  }
+  return "/" + segments.join("/");
+}
+
+function apiVersion(value) {
+  const version = semver.valid(value);
+  if (!version) {
+    throw new Error("Use a semantic version like 1.0.0.");
+  }
+  return version;
+}
+
+function lintPreset(value) {
+  if (!["airbnb", "prettier"].includes(value)) {
+    throw new Error("Choose prettier or airbnb.");
+  }
+  return value;
+}
+
 module.exports = class extends Generator {
   constructor(args, opts) {
     // yo 8 exposes sharedFs only. Yeoman Generator 5.8 expects an editor too.
@@ -41,6 +78,7 @@ module.exports = class extends Generator {
       description: "Select prettier or airbnb",
     });
 
+    this.defaultLinter = this.options.linter || "prettier";
     this.useYarn = this.options.yarn;
     this.docker = this.options.docker;
     this.name = this.options.appname || "myapp";
@@ -87,7 +125,7 @@ module.exports = class extends Generator {
           { name: "Prettier", value: "prettier" },
           { name: "Airbnb", value: "airbnb" },
         ],
-        default: this.options.linter || "prettier",
+        default: this.defaultLinter,
       },
     ];
 
@@ -100,29 +138,20 @@ module.exports = class extends Generator {
     }
 
     const answers = this.options.defaults ? {} : await this.prompt(prompts);
+    this._applyAnswers(answers);
+  }
+
+  _applyAnswers(answers) {
     this.name = answers.name || this.name;
-    if (path.isAbsolute(this.name) || this.name.split(/[\\/]/).includes("..")) {
-      throw new Error(
-        "The app directory must be inside the current directory."
-      );
-    }
-    this.packageName =
-      this.name === "." ? path.basename(this.destinationRoot()) : this.name;
+    this.packageName = projectName(this.name, this.destinationRoot());
     this.description = answers.description || this.description;
-    const version = answers.apiVersion || this.version;
-    this.version = semver.valid(version);
-    if (!this.version) {
-      throw new Error("Use a semantic version like 1.0.0.");
-    }
-    const root = answers.apiRoot || this.apiRoot;
-    if (!/^\/?[\w.-]+(?:\/[\w.-]+)*\/?$/.test(root) && root !== "/") {
-      throw new Error("Use a path like /api/v1.");
-    }
-    this.apiRoot = root === "/" ? "" : "/" + root.replace(/^\/|\/$/g, "");
-    this.linter = answers.linter || this.options.linter || "prettier";
-    if (!["airbnb", "prettier"].includes(this.linter)) {
-      throw new Error("Choose prettier or airbnb.");
-    }
+    this._applyApiSettings(answers);
+  }
+
+  _applyApiSettings(answers) {
+    this.version = apiVersion(answers.apiVersion || this.version);
+    this.apiRoot = apiPath(answers.apiRoot || this.apiRoot);
+    this.linter = lintPreset(answers.linter || this.defaultLinter);
   }
 
   configuring() {}
