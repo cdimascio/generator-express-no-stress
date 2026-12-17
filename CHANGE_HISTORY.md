@@ -1,5 +1,7 @@
 ## 12.0.0 (unreleased)
 
+* Support both npm create and yo 8 with shared prompts and templates. The Yeoman adapter depends on the matching create-express-no-stress version. Use a new directory and put its name before options.
+
 * Default to TypeScript in the prompt and unattended runs. Choose JavaScript with `--template javascript`.
 * Add strict type checks, compiled production builds and a multi-stage Dockerfile for TypeScript.
 * Add Helmet, request IDs, redacted 500 errors, startup checks, graceful shutdown and health endpoints in both languages.

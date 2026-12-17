@@ -4,7 +4,7 @@
 
 Create an **Express 5** REST API with **TypeScript** (the default) or **JavaScript**. Version 12 uses `npm create` and includes OpenAPI validation, interactive docs, and a working example you can test right away. No global install is required.
 
-[Quick start](#quick-start) · [Prompts](#choose-your-settings) · [Features](#what-you-get) · [Yeoman v11.1.0](#use-v1110-with-yeoman)
+[Quick start](#quick-start) · [Prompts](#choose-your-settings) · [Features](#what-you-get) · [Yeoman](#use-yeoman)
 
 [![GitHub stars](https://img.shields.io/github/stars/cdimascio/generator-express-no-stress.svg?style=social&label=Star&maxAge=2592000)](https://GitHub.com/cdimascio/generator-express-no-stress/stargazers/) [![Twitter URL](https://img.shields.io/twitter/url/https/github.com/cdimascio/generator-express-no-stress.svg?style=social)](https://twitter.com/intent/tweet?text=Check%20out%20express-no-stress%20by%20%40CarmineDiMascio%20https%3A%2F%2Fgithub.com%2Fcdimascio%2Fgenerator-express-no-stress%20%F0%9F%91%8D)
 
@@ -22,7 +22,7 @@ Run the interactive setup to choose **TypeScript** or **JavaScript**.
 npm create express-no-stress@latest myapp
 ```
 
-The project is still **Express No Stress**. The command above runs the `create-express-no-stress` npm package. The original `generator-express-no-stress` package remains available for [Yeoman v11.1.0](#use-v1110-with-yeoman).
+Prefer [Yeoman](#use-yeoman)? Both v12 packages use the same prompts, templates, and defaults. Only the Yeoman package depends on `yeoman-generator`.
 
 To skip the prompts and use **TypeScript** with npm, run this instead.
 
@@ -179,11 +179,30 @@ Development mode formats the same events for the terminal.
 
 ![Formatted development logs](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/logging-pretty.png)
 
-## Use v11.1.0 with Yeoman
+## Use Yeoman
 
 ![](https://img.shields.io/npm/v/generator-express-no-stress.svg)
 
-**11.1.0 is the last Yeoman release.** To keep generating Express 4 JavaScript apps with the original workflow, use Node.js 24.15+ on 24.x and pin the generator to that version.
+Use yo 8 with `generator-express-no-stress` v12. Put the app name before the options. Run one of these examples after installation.
+
+```sh
+npm install -g yo@8 generator-express-no-stress@12
+
+# Interactive setup
+yo express-no-stress myapp
+
+# TypeScript defaults
+yo express-no-stress my-ts-app --defaults
+
+# JavaScript with Docker
+yo express-no-stress my-js-app --defaults --template javascript --docker
+```
+
+Use the same [prompt options](#choose-your-settings) as the npm CLI. Pass flags directly to `yo` without the npm separator. Both commands require a new project directory.
+
+### Keep using v11.1.0
+
+For the previous Express 4 JavaScript template, pin the generator to v11.1.0.
 
 ```sh
 npm install -g yo@8 generator-express-no-stress@11.1.0
