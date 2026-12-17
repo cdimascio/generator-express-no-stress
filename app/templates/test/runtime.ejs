@@ -1,9 +1,10 @@
+import path from 'node:path';
 import { it } from 'mocha';
 import { assert } from 'chai';
 import request from 'supertest';
-import { configuration } from '../server/common/env.js';
-import Server from '../server/common/server.js';
-import routes from '../server/routes.js';
+import { configuration } from '../server/common/env.<%= ext %>';
+import Server from '../server/common/server.<%= ext %>';
+import routes from '../server/routes.<%= ext %>';
 
 it('rejects invalid settings without echoing them', () => {
   for (const key of ['PORT','LOG_LEVEL','REQUEST_LIMIT','OPENAPI_ENABLE_RESPONSE_VALIDATION','OPENAPI_SPEC']) {
@@ -35,4 +36,20 @@ it('does not expose unexpected errors', async () => {
     app.get('/failure', () => { throw new Error('private details'); });
   });
   await request(service.app).get('/failure').expect(500,{errors:[{message:'Internal server error'}]});
+});
+
+it('rejects spec paths that shadow application endpoints', () => {
+  for (const url of ['/HEALTH', '/ready', '/api-explorer', '/api-explorer/config.json', '<%= apiRoot %>/examples', '<%= apiRoot %>/Examples/1']) {
+    assert.throws(() => configuration({OPENAPI_SPEC:url}), /OPENAPI_SPEC/);
+  }
+  assert.equal(configuration({OPENAPI_SPEC:'/docs/openapi'}).specPath, '/docs/openapi');
+});
+
+it('stays live but unavailable when the spec cannot load', async () => {
+  const invalid = path.join(import.meta.dirname, '../package.json');
+  const api = request(new Server(invalid).router(routes).app);
+  await api.get('/health').expect(200);
+  await api.get('/ready').expect(503, {ready:false});
+  await api.get('<%= apiRoot %>/examples').expect(500);
+  await api.get('/ready').expect(503, {ready:false});
 });

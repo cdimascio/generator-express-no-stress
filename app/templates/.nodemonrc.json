@@ -3,5 +3,5 @@
       "server/**/*.*", 
       ".env"
    ],
-    "ext": "js,json,mjs,yaml,yml"
+    "ext": "<% if (ts) { %>ts,<% } %>js,json,mjs,yaml,yml"
  }

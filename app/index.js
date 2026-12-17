@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
-import { stdout, stderr } from "node:process";
+import { stdin, stdout, stderr } from "node:process";
 import {
   cancel,
   confirm,
@@ -24,9 +24,11 @@ const options = {
   "api-root": string,
   "api-version": string,
   description: string,
+  template: string,
   linter: string,
 };
 const usage = `npm create express-no-stress@latest [appname] -- [options]
+  --template LANGUAGE    typescript (default) or javascript
   --defaults             Use defaults without asking questions
   --description TEXT     App description
   --api-root PATH        Base path (default /api/v1)
@@ -79,8 +81,23 @@ async function tooling(app) {
     )) === "yarn";
 }
 
+function requireTerminal() {
+  if (!stdin.isTTY) {
+    throw new Error("Interactive prompts require a terminal. Use --defaults for noninteractive setup.");
+  }
+}
+
 async function prompts(app) {
+  requireTerminal();
   intro("Express No Stress · OpenAPI 3");
+  app.template ??= await ask(select({
+    message: "Language",
+    initialValue: "typescript",
+    options: [
+      { value: "typescript", label: "TypeScript" },
+      { value: "javascript", label: "JavaScript" },
+    ],
+  }));
   app.name ??= await input("App name", "myapp");
   app.description ??= await input("App description", "My cool app");
   await apiSettings(app);
@@ -88,19 +105,33 @@ async function prompts(app) {
   outro("Creating your application");
 }
 
+function instructions(name, manager, commands) {
+  const remaining = commands.map((args) => [manager, ...args].join(" "));
+  return ["cd ./" + name, ...remaining, manager + " run dev"].join("\n") + "\n";
+}
+
+async function setup(cwd, manager, commands) {
+  while (commands.length) {
+    await execa(manager, commands[0], { cwd, stdio: "inherit" });
+    commands.shift();
+  }
+}
+
 async function create(project, skipInstall) {
   const cwd = await generate(project);
   const manager = project.yarn ? "yarn" : "npm";
-  const steps = ["cd ./" + project.name];
-  if (skipInstall) {
-    steps.push(manager + " install", manager + " run lint:fix");
-  } else {
-    const run = (args) => execa(manager, args, { cwd, stdio: "inherit" });
-    await run(["install"]);
-    await run(["run", "lint:fix"]);
+  const commands = [["install"], ["run", "lint:fix"]];
+  const remaining = () => instructions(project.name, manager, commands);
+  if (!skipInstall) {
+    try {
+      await setup(cwd, manager, commands);
+    } catch (error) {
+      throw new Error(error.message + "\nProject files saved. Resume with:\n" + remaining(), {
+        cause: error,
+      });
+    }
   }
-  steps.push(manager + " run dev");
-  stdout.write(steps.join("\n") + "\n");
+  stdout.write(remaining());
 }
 
 async function main() {
@@ -117,6 +148,7 @@ async function main() {
   }
   const app = {
     name: positionals[0],
+    template: values.template,
     description: values.description,
     apiRoot: values["api-root"],
     version: values["api-version"],

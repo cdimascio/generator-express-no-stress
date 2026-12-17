@@ -1,9 +1,9 @@
 import { it } from 'mocha';
 import { assert } from 'chai';
 import request from 'supertest';
-import '../server/common/env.js';
-import Server from '../server/common/server.js';
-import routes from '../server/routes.js';
+import config from '../server/common/env.<%= ext %>';
+import Server from '../server/common/server.<%= ext %>';
+import routes from '../server/routes.<%= ext %>';
 
 const api = request(new Server().router(routes).app);
 const base = '<%= apiRoot %>/examples';
@@ -28,14 +28,19 @@ it('rejects a missing name', async () => {
 });
 
 it('returns 404 for an unknown example', async () => {
-  await api.get(base + '/999').expect(404);
+  await api.get(base + '/999').expect(404, {errors:[{message:'Example not found'}]});
 });
 
 it('serves the spec and interactive documentation', async () => {
-  await api.get('<%= apiRoot %>/spec').expect(200);
+  await api.get(config.specPath).expect(200);
   const page = await api.get('/api-explorer/').expect(200);
   assert.ok(page.text.includes('./start.js'));
   assert.ok(page.headers['content-security-policy']?.includes("script-src 'self'"));
-  await api.get('/api-explorer/config.json').expect(200, {url:'<%= apiRoot %>/spec'});
+  await api.get('/api-explorer/config.json').expect(200, {url:config.specPath});
   await api.get('/api-explorer/swagger-ui-bundle.js').expect(200);
+});
+
+it('advertises allowed methods on 405 responses', async () => {
+  const { headers } = await api.put(base).expect(405);
+  assert.sameMembers(String(headers.allow).split(/,\s*/), ['GET', 'POST']);
 });

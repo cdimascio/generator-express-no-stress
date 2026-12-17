@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import logger from '../../common/logger.js';
+<% if (ts) { %>import type { Request, Response, NextFunction } from 'express';
+<% } %>import logger from '../../common/logger.<%= ext %>';
 
-export default function requestLog(req, res, next) {
+export default function requestLog(req<%- type('Request') %>, res<%- type('Response') %>, next<%- type('NextFunction') %>) {
   const requestId = randomUUID();
   const start = performance.now();
   res.set('X-Request-ID', requestId);

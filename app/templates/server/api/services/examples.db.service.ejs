@@ -1,7 +1,8 @@
 class ExamplesDatabase {
+  _data<%- type('Array<{id: number; name: string}>') %> = [];
+  _counter = 0;
+
   constructor() {
-    this._data = [];
-    this._counter = 0;
 
     this.insert('example 0');
     this.insert('example 1');
@@ -11,11 +12,11 @@ class ExamplesDatabase {
     return Promise.resolve(this._data);
   }
 
-  byId(id) {
+  byId(id<%- type('number') %>) {
     return Promise.resolve(this._data[id]);
   }
 
-  insert(name) {
+  insert(name<%- type('string') %>) {
     const record = {
       id: this._counter,
       name,

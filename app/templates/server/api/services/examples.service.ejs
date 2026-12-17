@@ -1,5 +1,5 @@
-import l from '../../common/logger.js';
-import db from './examples.db.service.js';
+import l from '../../common/logger.<%= ext %>';
+import db from './examples.db.service.<%= ext %>';
 
 class ExamplesService {
   all() {
@@ -7,12 +7,12 @@ class ExamplesService {
     return db.all();
   }
 
-  byId(id) {
+  byId(id<%- type('number') %>) {
     l.info(`${this.constructor.name}.byId(${id})`);
     return db.byId(id);
   }
 
-  create(name) {
+  create(name<%- type('string') %>) {
     return db.insert(name);
   }
 }

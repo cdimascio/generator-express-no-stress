@@ -1,5 +1,8 @@
 ## 12.0.0 (unreleased)
 
+* Default to TypeScript in the prompt and unattended runs. Choose JavaScript with `--template javascript`.
+* Add strict type checks, compiled production builds and a multi-stage Dockerfile for TypeScript.
+* Add Helmet, request IDs, redacted 500 errors, startup checks, graceful shutdown and health endpoints in both languages.
 * Introduce create-express-no-stress for npm create. Keep the existing prompts, add package manager and Docker choices, and refuse to overwrite existing projects.
 * Upgrade to Express 5, body-parser 2, dotenv 18, Pino 10, ESLint 10, Mocha 12 and Chai 6. Use current Swagger UI assets from npm.
 * Test generated routes, validation, documentation and static assets without binding the development port.
