@@ -1,5 +1,5 @@
 <% if (ts) { %>import type { Request, Response } from 'express';
-<% } %>import ExamplesService from '../../services/examples.service.js';
+<% } %>import ExamplesService from '../../services/examples.service.<%= ext %>';
 
 export class Controller {
   async all(req<%- type('Request') %>, res<%- type('Response') %>) {

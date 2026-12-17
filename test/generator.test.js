@@ -40,7 +40,9 @@ test("defaults use TypeScript and Express 5 and exclude Docker files", (t) => {
   const pkg = JSON.parse(readFileSync("myapp/package.json"));
   assert.match(pkg.dependencies.express, /^\^5\./);
   assert.equal(pkg.version, "1.0.0");
-  assert.ok(existsSync("myapp/server/index.ts"));
+  assert.ok(readFileSync("myapp/server/index.ts", "utf8").includes("./common/server.ts"));
+  assert.ok(readFileSync("myapp/test/runtime.ts", "utf8").includes("../server/routes.ts"));
+  assert.ok(JSON.parse(readFileSync("myapp/tsconfig.json")).compilerOptions.rewriteRelativeImportExtensions);
   assert.ok(existsSync("myapp/test/runtime.ts"));
   assert.ok(existsSync("myapp/tsconfig.json"));
   assert.ok(existsSync("myapp/public/api-explorer/start.js"));
@@ -76,6 +78,9 @@ test("custom values survive JSON and YAML rendering", (t) => {
   const pkg = JSON.parse(readFileSync("shop/package.json"));
   assert.equal(pkg.description, description);
   assert.ok(!existsSync("shop/tsconfig.json"));
+  assert.ok(!existsSync("shop/server/index.ts"));
+  assert.ok(readFileSync("shop/server/index.js", "utf8").includes("./common/server.js"));
+  assert.ok(readFileSync("shop/test/runtime.js", "utf8").includes("../server/routes.js"));
   assert.ok(!pkg.devDependencies.typescript);
   assert.equal(pkg.version, "2.1.0");
   assert.ok(pkg.devDependencies["eslint-plugin-import-x"]);

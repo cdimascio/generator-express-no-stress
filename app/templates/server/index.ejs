@@ -1,5 +1,5 @@
-import Server from './common/server.js';
-import routes from './routes.js';
+import Server from './common/server.<%= ext %>';
+import routes from './routes.<%= ext %>';
 
 const service = new Server().router(routes);
 const server = service.listen();

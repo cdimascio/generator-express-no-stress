@@ -1,6 +1,6 @@
 import { STATUS_CODES } from 'node:http';
 <% if (ts) { %>import type { Request, Response, NextFunction } from 'express';
-<% } %>import logger from '../../common/logger.js';
+<% } %>import logger from '../../common/logger.<%= ext %>';
 
 export default function errorHandler(err<%- type('{status?: number; errors?: unknown[]} | null') %>, req<%- type('Request') %>, res<%- type('Response') %>, next<%- type('NextFunction') %>) {
   if (res.headersSent) {

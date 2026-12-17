@@ -1,9 +1,9 @@
 import { it } from 'mocha';
 import { assert } from 'chai';
 import request from 'supertest';
-import '../server/common/env.js';
-import Server from '../server/common/server.js';
-import routes from '../server/routes.js';
+import '../server/common/env.<%= ext %>';
+import Server from '../server/common/server.<%= ext %>';
+import routes from '../server/routes.<%= ext %>';
 
 const api = request(new Server().router(routes).app);
 const base = '<%= apiRoot %>/examples';

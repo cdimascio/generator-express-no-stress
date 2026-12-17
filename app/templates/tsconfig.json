@@ -2,6 +2,7 @@
   "compilerOptions": {
     "target": "ES2023",
     "module": "NodeNext",
+    "rewriteRelativeImportExtensions": true,
     "strict": true,
     "types": ["node"],
     "noUncheckedIndexedAccess": true,

@@ -86,26 +86,16 @@ function include(file, project) {
   return file.isFile() && enabled(file.name, project);
 }
 
-function outputName(dir, name, ts) {
-  if (name === "gitignore") {
-    return ".gitignore";
-  }
-  const tree = dir.split(sep)[0];
-  if (ts && ["test", "server"].includes(tree)) {
-    return name.replace(/\.js$/, ".ts");
-  }
-  return name;
-}
-
 async function render(file, project) {
   const dir = relative(templates, file.parentPath);
   const source = childPath(templates, resolve(file.parentPath, file.name));
-  const name = outputName(dir, file.name, project.ts);
+  const ext = project.ts ? "ts" : "js";
+  const name = file.name === "gitignore" ? ".gitignore" : file.name.replace(/\.ejs$/, "." + ext);
   // Only regular files in the packaged template tree may be rendered.
   // eslint-disable-next-line security/detect-non-literal-fs-filename
   const template = await readFile(source, "utf8");
   const type = (value) => project.ts ? ": " + value : "";
-  return { dir, name, contents: ejs.render(template, {...project, type}) };
+  return { dir, name, contents: ejs.render(template, { ...project, type, ext }) };
 }
 
 async function writeOutput(root, { dir, name, contents }) {
