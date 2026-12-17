@@ -1,10 +1,10 @@
 {
   "name": "generator-express-no-stress",
-  "version": "11.0.1",
-  "description": "Awesome APIs with ExpressJS and OpenAPI 3 (or Swagger 2): Features automatic request/resopnse validation, interactive api doc, and more.",
+  "version": "11.1.0",
+  "description": "Generate an Express API with OpenAPI 3 validation, interactive documentation and structured logging.",
   "main": "app/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test/generator.test.js"
   },
   "author": "Carmine DiMascio <cdimascio@gmail.com> (https://github.com/cdimascio)",
   "repository": {
@@ -13,9 +13,10 @@
   },
   "license": "MIT",
   "dependencies": {
-    "yeoman-generator": "^5.6.1"
+    "mem-fs-editor": "^9.7.0",
+    "semver": "^7.8.6",
+    "yeoman-generator": "5.8.0"
   },
-  "devDependencies": {},
   "keywords": [
     "express",
     "generator",
@@ -26,5 +27,9 @@
     "yarn",
     "swagger",
     "rest"
+  ],
+  "files": [
+    "app",
+    "CHANGE_HISTORY.md"
   ]
 }

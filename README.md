@@ -2,7 +2,7 @@
 
 ![](https://img.shields.io/badge/status-stable-green.svg) ![](https://img.shields.io/npm/v/generator-express-no-stress.svg) [![Codacy Badge](https://api.codacy.com/project/badge/Grade/56c006ccc44c47f49d12b6b35fcf35da)](https://www.codacy.com/app/cdimascio/generator-express-no-stress?utm_source=github.com&utm_medium=referral&utm_content=cdimascio/generator-express-no-stress&utm_campaign=Badge_Grade) [![](https://img.shields.io/gitter/room/cdimascio-oss/community?color=%23eb205a)](https://gitter.im/cdimascio-oss/community) [![All Contributors](https://img.shields.io/badge/all_contributors-4-orange.svg?style=flat-square)](#contributors-) ![](https://img.shields.io/badge/license-MIT-blue.svg)
 
-Create awesome [Express.js](http://www.expressjs.com) applications with best of breed tech including ES.next via [Babel.js](https://babeljs.io/), structured logging with [Pino](https://github.com/pinojs/pino), API validation and interactive documentation using an [OpenAPI 3.x](https://swagger.io/specification/), environment based config with [dotenv](https://github.com/motdotla/dotenv), and linting with [ESLint](http://eslint.org/).
+Create awesome [Express.js](http://www.expressjs.com) applications with best of breed tech including native ES modules, structured logging with [Pino](https://github.com/pinojs/pino), API validation and interactive documentation using an [OpenAPI 3.x](https://swagger.io/specification/), environment based config with [dotenv](https://github.com/motdotla/dotenv), and linting with [ESLint](http://eslint.org/).
 
 [![GitHub stars](https://img.shields.io/github/stars/cdimascio/generator-express-no-stress.svg?style=social&label=Star&maxAge=2592000)](https://GitHub.com/cdimascio/generator-express-no-stress/stargazers/) [![Twitter URL](https://img.shields.io/twitter/url/https/github.com/cdimascio/generator-express-no-stress.svg?style=social)](https://twitter.com/intent/tweet?text=Check%20out%20express-no-stress%20by%20%40CarmineDiMascio%20https%3A%2F%2Fgithub.com%2Fcdimascio%2Fgenerator-express-no-stress%20%F0%9F%91%8D)
 
@@ -18,14 +18,15 @@ This generator scaffolds a fully functioning REST API server, complete with inte
 
 ## Install
 
-_Requires Node 8 or greater_
+Use a current Node 24 LTS release (24.15 or newer) with yo 8.
+Existing yo 4.3.0 installations can also use this version.
 
 ```shell
-npm install -g yo@4.3.0 generator-express-no-stress
+npm install -g yo@8 generator-express-no-stress
 ```
 
 - See [here](#usage-cli) for use with Yarn and/or Docker
-- See [here](#faqs) for Node 6 support
+- For unattended generation, use `yo express-no-stress myapp --defaults`.
 
 ## Scaffold
 
@@ -76,7 +77,7 @@ npm run test:debug
 ## Usage: CLI
 
 ```shell
-yo express-no-stress [appname] [--yarn] [--docker]
+yo express-no-stress [appname] [--yarn] [--docker] [--defaults] [--skip-install]
 ```
 
 | Option     | default | Description                                                                |
@@ -84,6 +85,11 @@ yo express-no-stress [appname] [--yarn] [--docker]
 | `appname`  | myapp   | The application folder                                                     |
 | `--yarn`   | -       | Use the [`yarn`](https://yarnpkg.com) package manager, instead of `npm`    |
 | `--docker` |         | Install [Docker](https://www.docker.com/) artifacts including a Dockerfile |
+| `--defaults` | | Skip prompts and use the supplied options or defaults |
+| `--api-root` | /api/v1 | Base path for the API |
+| `--api-version` | 1.0.0 | Initial package and API version |
+| `--linter` | prettier | Choose `prettier` or `airbnb` |
+| `--skip-install` | | Write files without running install or lint |
 
 ## Usage: Project
 

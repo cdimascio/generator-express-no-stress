@@ -1,10 +1,10 @@
 openapi: 3.0.1
 info:
-  title: <%= title %>
-  description: <%= description %>
+  title: <%- JSON.stringify(title) %>
+  description: <%- JSON.stringify(description) %>
   version: <%= version %>
 servers:
-  - url: <%= apiRoot %>
+  - url: <%- JSON.stringify(apiRoot || '/') %>
 tags:
   - name: Examples
     description: Simple example endpoints
