@@ -19,17 +19,33 @@ function apiPath(root) {
   if (!parts.every((part) => /^[\w-]+$/.test(part))) {
     throw new Error("Use an API path like /api/v1.");
   }
+  if (parts[0].toLowerCase() === "api-explorer") {
+    throw new Error("The /api-explorer API path is reserved for documentation.");
+  }
   return "/" + parts.join("/");
+}
+
+function reservedName(name) {
+  return name.endsWith(".") || /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name);
 }
 
 function packageName(name) {
   if (
+    reservedName(name) ||
     !/^[a-z0-9-][a-z0-9._-]*$/.test(name) ||
     !validName(name).validForNewPackages
   ) {
     throw new Error("Use an unscoped lowercase npm package name.");
   }
   return name;
+}
+
+function apiVersion(version) {
+  const parsed = semver.parse(version);
+  if (!parsed) {
+    throw new Error("Use a semantic version like 1.0.0.");
+  }
+  return parsed.build.length ? parsed.version + "+" + parsed.build.join(".") : parsed.version;
 }
 
 export function normalize({
@@ -45,9 +61,6 @@ export function normalize({
   if (!["typescript", "javascript"].includes(template)) {
     throw new Error("Choose typescript or javascript.");
   }
-  if (!semver.valid(version)) {
-    throw new Error("Use a semantic version like 1.0.0.");
-  }
   if (!["prettier", "airbnb"].includes(linter)) {
     throw new Error("Choose prettier or airbnb.");
   }
@@ -56,7 +69,7 @@ export function normalize({
     ts: template === "typescript",
     description,
     apiRoot: apiPath(apiRoot),
-    version: semver.valid(version),
+    version: apiVersion(version),
     linter,
     yarn,
     docker,

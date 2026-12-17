@@ -8,7 +8,7 @@ export class Controller {
 
   async byId(req<%- type('Request<{ id: string }>') %>, res<%- type('Response') %>) {
     const example = await ExamplesService.byId(Number(req.params.id));
-    if (!example) return res.status(404).end();
+    if (!example) { return res.status(404).json({errors:[{message:'Example not found'}]}); }
     res.json(example);
   }
 

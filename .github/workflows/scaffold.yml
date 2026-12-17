@@ -37,4 +37,5 @@ jobs:
             npm run build
           fi
           OPENAPI_ENABLE_RESPONSE_VALIDATION=true npm test
+          OPENAPI_SPEC=/docs/openapi npm test
           if [ "${{ matrix.node }}" = "24" ]; then docker build -t demo .; fi

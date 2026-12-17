@@ -13,16 +13,14 @@ export default class ExpressServer {
   app = express();
   ready = false;
 
-  constructor() {
+  constructor(apiSpec = path.join(import.meta.dirname, 'api.yml')) {
     const app = this.app;
-    const apiSpec = path.join(import.meta.dirname, 'api.yml');
     const { limit, validateResponses, specPath } = config;
     app.use(helmet({
       contentSecurityPolicy: {directives:{'upgrade-insecure-requests': null}}
     }));
     app.use(requestLog);
     app.get('/health', (req,res) => res.json({status:'ok'}));
-    app.get('/ready', (req,res) => res.status(this.ready ? 200 : 503).json({ready:this.ready}));
     app.use(express.json({ limit }));
     app.use(express.urlencoded({ extended:true, limit }));
     app.use(express.text({ limit }));
@@ -31,7 +29,9 @@ export default class ExpressServer {
     app.use('/api-explorer', express.static(swaggerUI.getAbsoluteFSPath(), { index:false }));
     app.get('/api-explorer/config.json', (req,res) => res.json({url:specPath}));
     app.get(specPath, (req, res) => res.sendFile(apiSpec));
-    app.use(middleware({ apiSpec, validateResponses }));
+    // Readiness must wait for the validator's asynchronous spec load.
+    app.use(middleware({ apiSpec, validateResponses, ignorePaths: /^\/ready\/?$/i }));
+    app.get('/ready', (req,res) => res.status(this.ready ? 200 : 503).json({ready:this.ready}));
   }
 
   router(routes<%- type('(app: express.Express) => void') %>) {
@@ -42,6 +42,6 @@ export default class ExpressServer {
   }
 
   listen(port = config.port) {
-    return this.app.listen(port, () => logger.info({port}, 'Server ready'));
+    return this.app.listen(port, () => logger.info({port}, 'Server listening'));
   }
 }

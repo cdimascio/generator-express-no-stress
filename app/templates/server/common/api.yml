@@ -8,8 +8,6 @@ servers:
 tags:
   - name: Examples
     description: Simple example endpoints
-  - name: Specification
-    description: The swagger API specification
 paths:
   /examples:
     get:
@@ -97,14 +95,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-  /spec:
-    get:
-      tags:
-        - Specification
-      responses:
-        200:
-          description: Return the API specification
-          content: {}
 components:
   schemas:
     Example:

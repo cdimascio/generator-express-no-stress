@@ -67,7 +67,7 @@ test("custom values survive JSON and YAML rendering", (t) => {
     "--api-root",
     "store/v2/",
     "--api-version",
-    "2.1.0",
+    "2.1.0-beta.1+build.14",
     "--linter",
     "airbnb",
     "--docker",
@@ -82,11 +82,12 @@ test("custom values survive JSON and YAML rendering", (t) => {
   assert.ok(readFileSync("shop/server/index.js", "utf8").includes("./common/server.js"));
   assert.ok(readFileSync("shop/test/runtime.js", "utf8").includes("../server/routes.js"));
   assert.ok(!pkg.devDependencies.typescript);
-  assert.equal(pkg.version, "2.1.0");
+  assert.equal(pkg.version, "2.1.0-beta.1+build.14");
   assert.ok(pkg.devDependencies["eslint-plugin-import-x"]);
   assert.ok(readFileSync("shop/Dockerfile", "utf8").includes("yarn.lock"));
   const spec = readFileSync("shop/server/common/api.yml", "utf8");
   assert.ok(spec.includes(JSON.stringify(description)));
+  assert.ok(spec.includes("version: " + JSON.stringify(pkg.version)));
   assert.ok(spec.includes("/store/v2"));
   assert.ok(
     readFileSync("shop/server/routes.js", "utf8").includes("/store/v2")
@@ -116,4 +117,33 @@ test("rejects traversal and existing symlink destinations without writing throug
   assert.throws(() => run("..\\escape"), /package name/);
   assert.throws(() => childPath("app", "../application/file"), /outside/);
   assert.throws(() => childPath("app", "."), /outside/);
+});
+
+test("rejects reserved project names and explorer paths", () => {
+  for (const name of ["con", "nul.txt", "aux", "prn", "com1", "lpt9.js", "app."]) {
+    assert.throws(() => normalize({ name }), /package name/);
+  }
+  assert.equal(normalize({ name: "contact" }).name, "contact");
+  assert.throws(() => normalize({ apiRoot: "/API-explorer/v1" }), /reserved/);
+});
+
+function isolatedCli(...args) {
+  execFileSync(process.execPath, [join(import.meta.dirname, "../app/index.js"), ...args], {
+    env: { ...process.env, PATH: process.cwd() },
+    stdio: "pipe",
+    timeout: 15000,
+  });
+}
+
+test("noninteractive runs require explicit defaults", (t) => {
+  fixture(t);
+  assert.throws(() => isolatedCli("demo"), /Use --defaults/);
+  assert.ok(!existsSync("demo"));
+});
+
+test("failed installation preserves files and prints recovery commands", (t) => {
+  fixture(t);
+  assert.throws(() => isolatedCli("demo", "--defaults", "--yarn"),
+    /cd \.\/demo\nyarn install\nyarn run lint:fix\nyarn run dev/);
+  assert.ok(existsSync("demo/package.json"));
 });
