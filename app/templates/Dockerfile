@@ -1,12 +1,12 @@
-FROM node:14-alpine
-LABEL Author Carmine DiMascio <cdimascio@gmail.com>
-
-RUN mkdir -p /usr/src/app
+FROM node:24-alpine
 WORKDIR /usr/src/app
-
-COPY . /usr/src/app
-RUN npm install
-
+COPY package.json ./
+<% if (yarn) { %>COPY yarn.lock ./
+RUN yarn install --frozen-lockfile --production
+<% } else { %>COPY package-lock.json ./
+RUN npm ci --omit=dev
+<% } %>COPY server ./server
+COPY public ./public
+USER node
 EXPOSE 3000
-
-CMD [ "npm", "start" ]
+CMD ["node", "server/index.js"]

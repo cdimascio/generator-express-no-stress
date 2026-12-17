@@ -1,8 +1,7 @@
 {
-  "name": "generator-express-no-stress",
-  "version": "11.1.0",
-  "description": "Generate an Express API with OpenAPI 3 validation, interactive documentation and structured logging.",
-  "main": "app/index.js",
+  "name": "create-express-no-stress",
+  "version": "12.0.0",
+  "description": "Scaffold an Express 5 API with OpenAPI 3 validation and interactive docs.",
   "scripts": {
     "test": "node --test test/generator.test.js"
   },
@@ -13,23 +12,29 @@
   },
   "license": "MIT",
   "dependencies": {
-    "mem-fs-editor": "^9.7.0",
+    "@clack/prompts": "^1.9.0",
+    "ejs": "^7.0.2",
+    "execa": "^10.2.1",
     "semver": "^7.8.6",
-    "yeoman-generator": "5.8.0"
+    "validate-npm-package-name": "^8.0.0"
   },
   "keywords": [
     "express",
-    "generator",
-    "yeoman-generator",
-    "structured-logging",
-    "12-factor-apps",
-    "babel",
-    "yarn",
+    "scaffold",
+    "openapi",
     "swagger",
-    "rest"
+    "rest",
+    "create-app"
   ],
   "files": [
     "app",
     "CHANGE_HISTORY.md"
-  ]
+  ],
+  "type": "module",
+  "bin": {
+    "create-express-no-stress": "app/index.js"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  }
 }

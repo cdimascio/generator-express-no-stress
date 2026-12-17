@@ -1,27 +1,19 @@
 import ExamplesService from '../../services/examples.service.js';
 
 export class Controller {
-  all(req, res) {
-    ExamplesService.all()
-      .then(r => res.json(r));
+  async all(req, res) {
+    res.json(await ExamplesService.all());
   }
 
-  byId(req, res) {
-    ExamplesService
-      .byId(req.params.id)
-      .then(r => {
-        if (r) res.json(r);
-        else res.status(404).end();
-      });
+  async byId(req, res) {
+    const example = await ExamplesService.byId(req.params.id);
+    if (!example) return res.status(404).end();
+    res.json(example);
   }
 
-  create(req, res) {
-    ExamplesService
-      .create(req.body.name)
-      .then(r => res
-        .status(201)
-        .location(`<%= apiRoot %>/examples/${r.id}`)
-        .json(r));
+  async create(req, res) {
+    const example = await ExamplesService.create(req.body.name);
+    res.status(201).location(`<%= apiRoot %>/examples/${example.id}`).json(example);
   }
 }
 export default new Controller();

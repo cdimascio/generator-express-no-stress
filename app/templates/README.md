@@ -4,7 +4,7 @@
 
 ## Get Started
 
-Get started developing...
+Use Node 24.15 or newer on the 24.x line, Node 22.22.2+ on 22.x or Node 26+.
 
 ```shell
 # install deps
@@ -21,7 +21,7 @@ npm run test
 
 There are two key files that enable you to customize and describe your API:
 1. `server/routes.js` - This references the implementation of all of your routes. Add as many routes as you like and point each route your express handler functions.
-2. `server/common/api.yaml` - This file contains your [OpenAPI spec](https://swagger.io/specification/). Describe your API here. It's recommended that you to declare any and all validation logic in this YAML. `express-no-stress-typescript`  uses [express-openapi-validator](https://github.com/cdimascio/express-openapi-validator) to automatically handle all API validation based on what you've defined in the spec.
+2. `server/common/api.yml` - This file contains your [OpenAPI spec](https://swagger.io/specification/). Describe your API here. It's recommended that you to declare any and all validation logic in this YAML. `express-no-stress`  uses [express-openapi-validator](https://github.com/cdimascio/express-openapi-validator) to automatically handle all API validation based on what you've defined in the spec.
 
 ## Install Dependencies
 
@@ -47,16 +47,15 @@ npm run dev:debug
 
 #### Run in *production* mode:
 
-Compiles the application and starts it in production production mode.
+Start the application directly with Node.js.
 
 ```shell
-npm run compile
 npm start
 ```
 
 ## Test It
 
-Run the Mocha unit tests
+Run the Mocha integration tests
 
 ```shell
 npm test
@@ -92,7 +91,7 @@ npm run test:debug
 
 #### Debug with VSCode
 
-Add these [contents](https://github.com/cdimascio/generator-express-no-stress/blob/next/assets/.vscode/launch.json) to your `.vscode/launch.json` file
+Add these [contents](https://github.com/cdimascio/generator-express-no-stress/blob/master/assets/.vscode/launch.json) to your `.vscode/launch.json` file
 ## Lint It
 
 View <%= linter %> linter output
@@ -101,19 +100,8 @@ View <%= linter %> linter output
 npm run lint
 ```
 
-Fix all <%= linter %> linter errors
+Fix automatically correctable lint errors
 
+```sh
+npm run lint:fix
 ```
-npm run lint
-```
-
-## Deploy It
-
-Deploy to CloudFoundry
-
-```shell
-cf push <%= name %>
-```
-
-
-   
