@@ -110,6 +110,13 @@ function instructions(name, manager, commands) {
   return ["cd ./" + name, ...remaining, manager + " run dev"].join("\n") + "\n";
 }
 
+async function setup(cwd, manager, commands) {
+  while (commands.length) {
+    await execa(manager, commands[0], { cwd, stdio: "inherit" });
+    commands.shift();
+  }
+}
+
 async function create(project, skipInstall) {
   const cwd = await generate(project);
   const manager = project.yarn ? "yarn" : "npm";
@@ -125,13 +132,6 @@ async function create(project, skipInstall) {
     }
   }
   stdout.write(remaining());
-}
-
-async function setup(cwd, manager, commands) {
-  while (commands.length) {
-    await execa(manager, commands[0], { cwd, stdio: "inherit" });
-    commands.shift();
-  }
 }
 
 async function main() {
