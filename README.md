@@ -1,6 +1,6 @@
 # 🚂 Express No Stress
 
-![](https://img.shields.io/badge/status-stable-green.svg) [![npm version](https://img.shields.io/npm/v/create-express-no-stress.svg)](https://www.npmjs.com/package/create-express-no-stress) [![Codacy Badge](https://api.codacy.com/project/badge/Grade/56c006ccc44c47f49d12b6b35fcf35da)](https://www.codacy.com/app/cdimascio/generator-express-no-stress?utm_source=github.com&utm_medium=referral&utm_content=cdimascio/generator-express-no-stress&utm_campaign=Badge_Grade) [![](https://img.shields.io/gitter/room/cdimascio-oss/community?color=%23eb205a)](https://gitter.im/cdimascio-oss/community) [![All Contributors](https://img.shields.io/badge/all_contributors-4-orange.svg?style=flat-square)](#contributors-) ![](https://img.shields.io/badge/license-MIT-blue.svg)
+![](https://img.shields.io/badge/status-stable-green.svg) [![npm create version](https://img.shields.io/npm/v/create-express-no-stress.svg?label=npm%20create&logo=npm)](https://www.npmjs.com/package/create-express-no-stress) [![Yeoman generator version](https://img.shields.io/npm/v/generator-express-no-stress.svg?label=Yeoman&logo=yeoman)](https://www.npmjs.com/package/generator-express-no-stress) [![Codacy Badge](https://api.codacy.com/project/badge/Grade/56c006ccc44c47f49d12b6b35fcf35da)](https://www.codacy.com/app/cdimascio/generator-express-no-stress?utm_source=github.com&utm_medium=referral&utm_content=cdimascio/generator-express-no-stress&utm_campaign=Badge_Grade) [![](https://img.shields.io/gitter/room/cdimascio-oss/community?color=%23eb205a)](https://gitter.im/cdimascio-oss/community) [![All Contributors](https://img.shields.io/badge/all_contributors-4-orange.svg?style=flat-square)](#contributors-) ![](https://img.shields.io/badge/license-MIT-blue.svg)
 
 Create an **Express 5** REST API with **TypeScript** (the default) or **JavaScript**. Version 12 uses `npm create` and includes OpenAPI validation, interactive docs, and a working example you can test right away. No global install is required.
 
@@ -14,26 +14,32 @@ Create an **Express 5** REST API with **TypeScript** (the default) or **JavaScri
 
 ## Quick start
 
-Use Node.js 24.15.0 or newer on the 24.x line. Node.js 22.22.2+ on 22.x and Node.js 26+ also work.
+Choose one command to create `myapp`. Both offer **TypeScript** (default) and **JavaScript**.
 
-Run the interactive setup to choose **TypeScript** or **JavaScript**.
+### npm create
 
 ```sh
 npm create express-no-stress@latest myapp
 ```
 
-Prefer [Yeoman](#use-yeoman)? Both v12 packages use the same prompts, templates, and defaults. Only the Yeoman package depends on `yeoman-generator`.
-
-To skip the prompts and use **TypeScript** with npm, run this instead.
+### Yeoman
 
 ```sh
-npm create express-no-stress@latest myapp -- --defaults
+npm install -g yo@8 generator-express-no-stress@12
+yo express-no-stress myapp
+```
+
+Both use the same [prompts](#choose-your-settings) and install dependencies in a new directory. Use Node.js 24.15+ on 24.x, 22.22.2+ on 22.x, or 26+. Only the [Yeoman generator](#use-yeoman) requires `yo`.
+
+### Run your app
+
+With the default npm settings, run the tests and start the development server.
+
+```sh
 cd myapp
 npm test
 npm run dev
 ```
-
-Both commands create a new directory and install dependencies. If you used the interactive setup, run `cd myapp` and `npm run dev` to start the server.
 
 Open [Swagger UI](http://localhost:3000/api-explorer/) or try the sample API in another terminal.
 
@@ -42,9 +48,12 @@ curl http://localhost:3000/api/v1/examples
 curl -i -H 'Content-Type: application/json' -d '{"name":"demo"}' http://localhost:3000/api/v1/examples
 ```
 
-Prefer **JavaScript**? Choose it in the prompts or run this from the parent directory.
+### Skip the prompts
+
+Use `--defaults` for TypeScript or add `--template javascript` for JavaScript.
 
 ```sh
+npm create express-no-stress@latest my-ts-app -- --defaults
 npm create express-no-stress@latest my-js-app -- --defaults --template javascript
 ```
 
@@ -155,13 +164,13 @@ Open [Swagger UI](http://localhost:3000/api-explorer/) to inspect the example op
 
 ![Swagger UI overview](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/interactive-doc1.png)
 
-Expand an operation to try a request from the browser.
+Expand **POST /examples**, select **Try it out**, enter `{"name":"demo"}`, and select **Execute**. The API returns `201 Created`.
 
 ![Interactive API documentation](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/interactive-doc.png)
 
 ### Try request validation
 
-Send an empty object to see how the API handles a missing required `name`.
+Send `{}` in Swagger UI or run the command below. The API returns `400 Bad Request` and identifies the missing `name` field.
 
 ```sh
 curl -i -H 'Content-Type: application/json' -d '{}' http://localhost:3000/api/v1/examples
@@ -171,7 +180,7 @@ curl -i -H 'Content-Type: application/json' -d '{}' http://localhost:3000/api/v1
 
 ### Read the logs
 
-Pino writes structured JSON logs in production.
+Pino logs both requests as JSON. Look for the `201` and `400` status codes and the unique `requestId` for each request.
 
 ![Structured JSON logs](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/logging-raw.png)
 
@@ -180,8 +189,6 @@ Development mode formats the same events for the terminal.
 ![Formatted development logs](https://raw.githubusercontent.com/cdimascio/generator-express-no-stress/master/assets/logging-pretty.png)
 
 ## Use Yeoman
-
-![](https://img.shields.io/npm/v/generator-express-no-stress.svg)
 
 Use yo 8 with `generator-express-no-stress` v12. Put the app name before the options. Run one of these examples after installation.
 
