@@ -147,3 +147,12 @@ test("failed installation preserves files and prints recovery commands", (t) => 
     /cd \.\/demo\nyarn install\nyarn run lint:fix\nyarn run dev/);
   assert.ok(existsSync("demo/package.json"));
 });
+
+test("the adapter pins the matching release and keeps Yeoman out of the CLI", () => {
+  const cli = JSON.parse(readFileSync("package.json"));
+  const adapter = JSON.parse(readFileSync("yeoman/package.json"));
+  assert.equal(adapter.version, cli.version);
+  assert.equal(adapter.dependencies[cli.name], cli.version);
+  assert.ok(adapter.dependencies["yeoman-generator"]);
+  assert.ok(!cli.dependencies["yeoman-generator"]);
+});

@@ -39,3 +39,17 @@ jobs:
           OPENAPI_ENABLE_RESPONSE_VALIDATION=true npm test
           OPENAPI_SPEC=/docs/openapi npm test
           if [ "${{ matrix.node }}" = "24" ]; then docker build -t demo .; fi
+
+  yeoman:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: bash test/yeoman.sh
