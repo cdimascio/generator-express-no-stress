@@ -1,6 +1,6 @@
 {
   "name": "generator-express-no-stress",
-  "version": "12.0.0",
+  "version": "12.1.0",
   "description": "Yeoman adapter for Express No Stress. Generate an Express 5 API in TypeScript or JavaScript.",
   "author": "Carmine DiMascio <cdimascio@gmail.com> (https://github.com/cdimascio)",
   "homepage": "https://github.com/cdimascio/generator-express-no-stress#readme",
@@ -33,7 +33,7 @@
     "generators"
   ],
   "dependencies": {
-    "create-express-no-stress": "12.0.0",
+    "create-express-no-stress": "12.1.0",
     "yeoman-generator": "^10.6.0"
   }
 }
