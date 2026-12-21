@@ -1,6 +1,6 @@
 {
   "name": "create-express-no-stress",
-  "version": "12.0.0",
+  "version": "12.1.0",
   "description": "Create an Express 5 REST API in TypeScript or JavaScript with OpenAPI 3 validation and Swagger UI.",
   "homepage": "https://github.com/cdimascio/generator-express-no-stress#readme",
   "bugs": {
